@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* Brand tokens from DESIGN.md (manual de identidad). Typography is wired in a later phase. */
+@theme {
+  --color-blue: #0b369a;
+  --color-orange: #ff9417;
+  --color-magenta: #db0e9b;
+  --color-cream: #f7e9d7;
+  --color-black: #010000;
+}
+
+/* Tailwind v4 no longer sets pointer on buttons: declare it once here. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  [role="switch"],
+  summary,
+  label[for],
+  a[href] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"],
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-black);
+  }
+}

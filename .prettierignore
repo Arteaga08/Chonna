@@ -1,0 +1,9 @@
+node_modules
+dist
+.next
+coverage
+pnpm-lock.yaml
+docs
+DESIGN.md
+PRODUCT.md
+README.md

@@ -1,0 +1,117 @@
+import "dotenv/config";
+
+/**
+ * Fail-fast environment loader. `buildEnv` is pure (takes a source) so it can be
+ * unit-tested; `env` is the frozen singleton the rest of the app imports.
+ * `process.env` is never read outside this file.
+ *
+ * Criteria for required-vs-optional: BACKEND_ARCHITECTURE_GUIDELINES §4.
+ */
+
+type NodeEnv = "development" | "production" | "test";
+type EnvSource = Record<string, string | undefined>;
+
+function readNodeEnv(source: EnvSource): NodeEnv {
+  const raw = source.NODE_ENV;
+  if (raw === "production" || raw === "development" || raw === "test") return raw;
+  throw new Error(
+    `NODE_ENV inválido o ausente: "${raw}". Debe ser production, development o test.`,
+  );
+}
+
+function requireEnv(source: EnvSource, key: string): string {
+  const value = source[key];
+  if (!value || value.trim().length === 0) {
+    throw new Error(`Falta la variable de entorno requerida: ${key}`);
+  }
+  return value;
+}
+
+function requireSecret(source: EnvSource, key: string, minLength: number): string {
+  const value = requireEnv(source, key);
+  if (value.length < minLength) {
+    throw new Error(`${key} debe tener al menos ${minLength} caracteres (tiene ${value.length}).`);
+  }
+  return value;
+}
+
+function requireInProduction(source: EnvSource, key: string, nodeEnv: NodeEnv): string | undefined {
+  const value = source[key];
+  if (nodeEnv === "production" && (!value || value.trim().length === 0)) {
+    throw new Error(`Falta la variable de entorno requerida en producción: ${key}`);
+  }
+  return value && value.trim().length > 0 ? value : undefined;
+}
+
+/** The URI must carry an explicit database name: the driver would silently fall back to `test`. */
+function requireMongoUri(source: EnvSource): string {
+  const uri = requireEnv(source, "MONGODB_URI");
+  if (!/^mongodb(\+srv)?:\/\/[^/]+\/[^/?]+/.test(uri)) {
+    throw new Error("MONGODB_URI debe incluir el nombre de la base de datos antes del '?'.");
+  }
+  return uri;
+}
+
+function readPort(source: EnvSource): number {
+  const port = Number(source.PORT ?? 4000);
+  if (!Number.isInteger(port) || port <= 0) throw new Error(`PORT inválido: "${source.PORT}".`);
+  return port;
+}
+
+function readNonNegativeInt(
+  source: EnvSource,
+  key: string,
+  defaultValue: number,
+  nodeEnv: NodeEnv,
+): number {
+  requireInProduction(source, key, nodeEnv);
+  const raw = source[key];
+  if (raw === undefined || raw.trim().length === 0) return defaultValue;
+  const parsed = Number(raw);
+  if (!Number.isInteger(parsed) || parsed < 0) {
+    throw new Error(`${key} debe ser un entero no negativo (tiene "${raw}").`);
+  }
+  return parsed;
+}
+
+/** Explicit switch (BACKEND_SECURITY §9): on by default everywhere except development/test. */
+function readRateLimitEnabled(source: EnvSource, nodeEnv: NodeEnv): boolean {
+  const raw = source.RATE_LIMIT_ENABLED;
+  if (raw === undefined || raw.trim().length === 0) {
+    return nodeEnv !== "development" && nodeEnv !== "test";
+  }
+  if (raw === "true") return true;
+  if (raw === "false") return false;
+  throw new Error(`RATE_LIMIT_ENABLED inválido: "${raw}". Debe ser true o false.`);
+}
+
+function buildEnv(source: EnvSource) {
+  const nodeEnv = readNodeEnv(source);
+
+  return Object.freeze({
+    nodeEnv,
+    isProduction: nodeEnv === "production",
+    isDevelopment: nodeEnv === "development",
+    isTest: nodeEnv === "test",
+    port: readPort(source),
+
+    // Core: always required, in every environment.
+    jwtSecret: requireSecret(source, "JWT_SECRET", 48),
+    jwtRefreshSecret: requireSecret(source, "JWT_REFRESH_SECRET", 48),
+    encryptionKey: requireSecret(source, "ENCRYPTION_KEY", 32),
+    mongodbUri: requireMongoUri(source),
+
+    // Required in production only.
+    clientUrl: requireInProduction(source, "CLIENT_URL", nodeEnv) ?? "http://localhost:3000",
+    trustProxyHops: readNonNegativeInt(source, "TRUST_PROXY_HOPS", 0, nodeEnv),
+
+    rateLimitEnabled: readRateLimitEnabled(source, nodeEnv),
+  });
+}
+
+const env = buildEnv(process.env);
+
+type Env = ReturnType<typeof buildEnv>;
+
+export type { Env };
+export { buildEnv, env };
