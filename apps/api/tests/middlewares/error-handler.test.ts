@@ -1,0 +1,61 @@
+import express from "express";
+import mongoose from "mongoose";
+import { afterEach, describe, expect, it } from "vitest";
+import { errorHandler } from "../../src/middlewares/error-handler.js";
+import { AppError } from "../../src/utils/app-error.js";
+import { closeServedApps, serveApp } from "../helpers/serve-app.js";
+
+afterEach(closeServedApps);
+
+async function apiThrowing(error: unknown) {
+  const app = express();
+  app.get("/boom", () => {
+    throw error;
+  });
+  app.use(errorHandler);
+  return serveApp(app);
+}
+
+describe("errorHandler", () => {
+  it("passes an AppError through with its status, message and field errors", async () => {
+    const api = await apiThrowing(new AppError("Datos inválidos", 422, { name: "Requerido" }));
+    const response = await api.get("/boom");
+
+    expect(response.status).toBe(422);
+    expect(response.body).toMatchObject({
+      status: "fail",
+      message: "Datos inválidos",
+      errors: { name: "Requerido" },
+    });
+  });
+
+  it("maps a Mongoose CastError to 400", async () => {
+    const cast = new mongoose.Error.CastError("ObjectId", "xyz", "_id");
+    const response = await (await apiThrowing(cast)).get("/boom");
+    expect(response.status).toBe(400);
+  });
+
+  it("maps a Mongoose ValidationError to 400 with field errors", async () => {
+    const validation = new mongoose.Error.ValidationError();
+    validation.addError("title", new mongoose.Error.ValidatorError({ message: "Falta título" }));
+    const response = await (await apiThrowing(validation)).get("/boom");
+
+    expect(response.status).toBe(400);
+    expect(response.body.errors.title).toBe("Falta título");
+  });
+
+  it("maps a duplicate key error to 409", async () => {
+    const duplicate = Object.assign(new Error("E11000"), { code: 11000, keyValue: { slug: "x" } });
+    const response = await (await apiThrowing(duplicate)).get("/boom");
+
+    expect(response.status).toBe(409);
+    expect(response.body.message).toContain("slug");
+  });
+
+  it("maps an unexpected error to a generic 500 status 'error'", async () => {
+    const response = await (await apiThrowing(new Error("secret internals"))).get("/boom");
+
+    expect(response.status).toBe(500);
+    expect(response.body.status).toBe("error");
+  });
+});

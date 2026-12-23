@@ -1,0 +1,36 @@
+# Se reconstruye dentro de la imagen — copiarlo desde el host desperdicia caché
+# y puede arrastrar binarios nativos compilados para el host equivocado.
+**/node_modules
+**/dist
+**/.next
+**/coverage
+**/.turbo
+**/*.tsbuildinfo
+
+# Secretos: nunca deben hornearse en la imagen. Los .example son solo
+# referencia (sin valores reales) y sí pueden ir, pero no hace falta que
+# vayan — ningún Dockerfile los usa. Con `**/` también se excluyen los de
+# apps/api y apps/web (el patrón sin prefijo solo cubría la raíz).
+**/.env
+**/.env.*
+**/*.env
+
+# Tests, no aportan nada a la imagen de producción.
+**/tests
+**/*.test.ts
+
+# Control de versiones y tooling local.
+.git
+.github
+.claude
+.vscode
+.idea
+.DS_Store
+*.log
+.eslintcache
+.mongodb-binaries
+
+# Documentación y artefactos de despliegue que no debe ver el build.
+README.md
+**/Dockerfile
+.dockerignore
