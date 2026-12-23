@@ -1,0 +1,36 @@
+# Secrets (only *.example with placeholders are versioned)
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Local tooling / editors / OS
+.claude/settings.local.json
+.vscode/
+.idea/
+.DS_Store
+
+# Local uploads and scratch files
+uploads/
+tmp/
+*.local
