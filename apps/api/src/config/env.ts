@@ -111,6 +111,38 @@ function readOptionalSecret(source: EnvSource, key: string, minLength: number): 
   return readOptional(source, key) ? requireSecret(source, key, minLength) : undefined;
 }
 
+const SIMPLE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Comma-separated list of internal alert recipients; every entry must look like an email. */
+function readEmailList(source: EnvSource, key: string): string[] {
+  const raw = readOptional(source, key);
+  if (!raw) return [];
+  const emails = raw
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0);
+  for (const email of emails) {
+    if (!SIMPLE_EMAIL.test(email)) throw new Error(`${key} contiene un correo inválido.`);
+  }
+  return emails;
+}
+
+/** Optional http(s) URL. */
+function readOptionalHttpUrl(source: EnvSource, key: string): string | undefined {
+  const raw = readOptional(source, key);
+  if (!raw) return undefined;
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error(`${key} no es una URL válida.`);
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    throw new Error(`${key} debe usar http o https.`);
+  }
+  return raw;
+}
+
 function buildEnv(source: EnvSource) {
   const nodeEnv = readNodeEnv(source);
 
@@ -141,6 +173,24 @@ function buildEnv(source: EnvSource) {
     cookieDomain: readOptional(source, "COOKIE_DOMAIN"),
     // Without it no client-IP header is trusted (req.ip is used). Becomes required with the web proxy (M4).
     internalApiToken: readOptionalSecret(source, "INTERNAL_API_TOKEN", 48),
+
+    // Media (BACKEND_ARCHITECTURE §4): image upload is a core flow, so Cloudinary is required in
+    // production. In development a missing credential answers 503, never a fake success.
+    cloudinaryCloudName: requireInProduction(source, "CLOUDINARY_CLOUD_NAME", nodeEnv),
+    cloudinaryApiKey: requireInProduction(source, "CLOUDINARY_API_KEY", nodeEnv),
+    cloudinaryApiSecret: requireInProduction(source, "CLOUDINARY_API_SECRET", nodeEnv),
+    cloudinaryFolder: readOptional(source, "CLOUDINARY_FOLDER") ?? `chonna/${nodeEnv}`,
+
+    // Operational notifications: optional in every environment (fail-soft, a stub logs instead).
+    resendApiKey: readOptional(source, "RESEND_API_KEY"),
+    resendFromEmail: readOptional(source, "RESEND_FROM_EMAIL") ?? "onboarding@resend.dev",
+    adminAlertEmails: readEmailList(source, "ADMIN_ALERT_EMAIL"),
+    telegramBotToken: readOptional(source, "TELEGRAM_BOT_TOKEN"),
+    telegramChatId: readOptional(source, "TELEGRAM_CHAT_ID"),
+
+    // Web cache revalidation: optional (fail-soft); the shared secret is long when present.
+    webRevalidateUrl: readOptionalHttpUrl(source, "WEB_REVALIDATE_URL"),
+    revalidateSecret: readOptionalSecret(source, "REVALIDATE_SECRET", 48),
 
     // Only the seed script reads these; it fails on its own when they are missing.
     seedAdmin: {

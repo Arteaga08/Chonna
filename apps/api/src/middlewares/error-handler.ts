@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { ErrorCode } from "@chonna/shared";
 import mongoose from "mongoose";
+import multer from "multer";
 import { env } from "../config/env.js";
 import { logger } from "../config/logger.js";
 import { AppError } from "../utils/app-error.js";
@@ -39,6 +40,31 @@ function normalizeError(error: unknown): AppError {
     if (error.type === "entity.too.large") {
       return new AppError("El cuerpo de la solicitud es demasiado grande", 413);
     }
+  }
+
+  if (error instanceof multer.MulterError) {
+    if (error.code === "LIMIT_FILE_SIZE") {
+      return new AppError(
+        "El archivo pesa demasiado (máximo 10 MB)",
+        413,
+        undefined,
+        ErrorCode.MEDIA_TOO_LARGE,
+      );
+    }
+    if (error.code === "LIMIT_UNEXPECTED_FILE" || error.code === "LIMIT_FILE_COUNT") {
+      return new AppError(
+        "Envía un solo archivo en el campo «file»",
+        400,
+        undefined,
+        ErrorCode.MEDIA_INVALID_FILE,
+      );
+    }
+    return new AppError(
+      "No pudimos leer el archivo enviado",
+      400,
+      undefined,
+      ErrorCode.MEDIA_INVALID_FILE,
+    );
   }
 
   if (error instanceof jwt.TokenExpiredError) {

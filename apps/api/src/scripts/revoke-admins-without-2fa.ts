@@ -1,5 +1,5 @@
 import { pathToFileURL } from "node:url";
-import { AuthAction, UserRole } from "@chonna/shared";
+import { AuditModule, AuthAction, UserRole } from "@chonna/shared";
 import { connectDatabase, disconnectDatabase } from "../config/db.js";
 import { logger } from "../config/logger.js";
 import { User } from "../models/user.model.js";
@@ -24,6 +24,7 @@ async function revokeAdminsWithoutTwoFactor(): Promise<RevokeAdminsWithoutTwoFac
   for (const admin of admins) {
     await revokeAllForUser(admin._id);
     await recordAudit({
+      module: AuditModule.AUTH,
       action: AuthAction.ADMIN_SESSIONS_REVOKED,
       actorType: "system",
       targetId: admin._id,

@@ -1,6 +1,7 @@
 import express from "express";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
+import multer from "multer";
 import { afterEach, describe, expect, it } from "vitest";
 import { errorHandler } from "../../src/middlewares/error-handler.js";
 import { AppError } from "../../src/utils/app-error.js";
@@ -28,6 +29,21 @@ describe("errorHandler", () => {
       message: "Datos inválidos",
       errors: { name: "Requerido" },
     });
+  });
+
+  it("maps a Multer file-size error to 413 MEDIA_TOO_LARGE in Spanish", async () => {
+    const api = await apiThrowing(new multer.MulterError("LIMIT_FILE_SIZE", "file"));
+    const response = await api.get("/boom");
+    expect(response.status).toBe(413);
+    expect(response.body).toMatchObject({ code: "MEDIA_TOO_LARGE" });
+    expect(response.body.message).toMatch(/10 MB/);
+  });
+
+  it("maps other Multer errors to 400 MEDIA_INVALID_FILE", async () => {
+    const api = await apiThrowing(new multer.MulterError("LIMIT_UNEXPECTED_FILE", "other"));
+    const response = await api.get("/boom");
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ code: "MEDIA_INVALID_FILE" });
   });
 
   it("maps a Mongoose CastError to 400", async () => {

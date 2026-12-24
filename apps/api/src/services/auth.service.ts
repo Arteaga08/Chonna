@@ -1,6 +1,12 @@
 import bcrypt from "bcrypt";
 import type { Types } from "mongoose";
-import { AuthAction, ErrorCode, type PublicUser, type TwoFactorEnrollment } from "@chonna/shared";
+import {
+  AuditModule,
+  AuthAction,
+  ErrorCode,
+  type PublicUser,
+  type TwoFactorEnrollment,
+} from "@chonna/shared";
 import { SALT_ROUNDS, User, type UserDocument } from "../models/user.model.js";
 import { AppError } from "../utils/app-error.js";
 import {
@@ -110,12 +116,17 @@ async function login(input: LoginInput, meta: SessionMeta): Promise<LoginResult>
 
   if (!user) {
     await bcrypt.compare(input.password, DUMMY_PASSWORD_HASH);
-    await recordAudit({ action: AuthAction.LOGIN_FAILED, ...auditMeta(meta) });
+    await recordAudit({
+      module: AuditModule.AUTH,
+      action: AuthAction.LOGIN_FAILED,
+      ...auditMeta(meta),
+    });
     throw new AppError(GENERIC_LOGIN_ERROR, 401, undefined, ErrorCode.INVALID_CREDENTIALS);
   }
 
   if (!(await user.comparePassword(input.password))) {
     await recordAudit({
+      module: AuditModule.AUTH,
       action: AuthAction.LOGIN_FAILED,
       actorId: user._id,
       targetId: user._id,
@@ -151,6 +162,7 @@ async function completeTwoFactorLogin(
 
   const session = await issueAuthenticatedSession(user, meta);
   await recordAudit({
+    module: AuditModule.AUTH,
     action: AuthAction.LOGIN_SUCCEEDED,
     actorId: user._id,
     targetId: user._id,
@@ -205,6 +217,7 @@ async function completeTwoFactorEnrollment(
   // TWO_FACTOR_ENABLED is already audited by enableTwoFactor; this redeem also issues a session, and
   // without this entry there would be admin logins with no trace.
   await recordAudit({
+    module: AuditModule.AUTH,
     action: AuthAction.LOGIN_SUCCEEDED,
     actorId: user._id,
     targetId: user._id,
@@ -251,6 +264,7 @@ async function logout(rawRefreshToken: string | undefined, meta: SessionMeta): P
   const owner = await revokeSession(rawRefreshToken);
   if (owner) {
     await recordAudit({
+      module: AuditModule.AUTH,
       action: AuthAction.LOGOUT,
       actorId: owner,
       targetId: owner,
@@ -262,6 +276,7 @@ async function logout(rawRefreshToken: string | undefined, meta: SessionMeta): P
 async function logoutAll(userId: Types.ObjectId | string, meta: SessionMeta): Promise<void> {
   await revokeAllForUser(userId);
   await recordAudit({
+    module: AuditModule.AUTH,
     action: AuthAction.LOGOUT_ALL,
     actorId: userId,
     targetId: userId,

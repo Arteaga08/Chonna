@@ -136,3 +136,31 @@ describe("two-factor rate limiter", () => {
     expect((await post(api, undefined, "198.51.100.9")).status).toBe(200);
   });
 });
+
+describe("lead rate limiter", () => {
+  beforeEach(() => vi.resetModules());
+
+  async function leadApi() {
+    const limiters = await loadLimiters(true);
+    const app = express();
+    app.set("trust proxy", true);
+    app.use(express.json());
+    app.post("/leads", limiters.leadRateLimiter, (_req, res) => {
+      res.status(201).json({ status: "success" });
+    });
+    return serveApp(app);
+  }
+
+  it("allows 10 submissions per IP in 15 minutes and answers the 11th with a Spanish 429", async () => {
+    const api = await leadApi();
+    for (let n = 0; n < 10; n += 1) {
+      await api.post("/leads").set("X-Forwarded-For", "198.51.100.7").send({}).expect(201);
+    }
+    const blocked = await api.post("/leads").set("X-Forwarded-For", "198.51.100.7").send({});
+    expect(blocked.status).toBe(429);
+    expect(blocked.body).toMatchObject({ code: "RATE_LIMITED" });
+    expect(blocked.body.message).toMatch(/intenta de nuevo/);
+
+    await api.post("/leads").set("X-Forwarded-For", "198.51.100.8").send({}).expect(201);
+  });
+});

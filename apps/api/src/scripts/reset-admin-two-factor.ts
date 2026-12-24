@@ -1,5 +1,5 @@
 import { pathToFileURL } from "node:url";
-import { AuthAction, UserRole } from "@chonna/shared";
+import { AuditModule, AuthAction, UserRole } from "@chonna/shared";
 import { connectDatabase, disconnectDatabase } from "../config/db.js";
 import { env } from "../config/env.js";
 import { logger } from "../config/logger.js";
@@ -36,6 +36,7 @@ async function resetAdminTwoFactor(
   await User.updateOne({ _id: admin._id }, { $set: { twoFactor: { enabled: false } } });
   await revokeAllForUser(admin._id);
   await recordAudit({
+    module: AuditModule.AUTH,
     action: AuthAction.TWO_FACTOR_RESET,
     actorType: "system",
     targetId: admin._id,
