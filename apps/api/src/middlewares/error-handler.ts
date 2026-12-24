@@ -1,4 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
+import jwt from "jsonwebtoken";
+import { ErrorCode } from "@chonna/shared";
 import mongoose from "mongoose";
 import { env } from "../config/env.js";
 import { logger } from "../config/logger.js";
@@ -37,6 +39,19 @@ function normalizeError(error: unknown): AppError {
     if (error.type === "entity.too.large") {
       return new AppError("El cuerpo de la solicitud es demasiado grande", 413);
     }
+  }
+
+  if (error instanceof jwt.TokenExpiredError) {
+    return new AppError(
+      "Tu sesión expiró, inicia sesión de nuevo",
+      401,
+      undefined,
+      ErrorCode.SESSION_EXPIRED,
+    );
+  }
+
+  if (error instanceof jwt.JsonWebTokenError) {
+    return new AppError("No autenticado", 401, undefined, ErrorCode.UNAUTHENTICATED);
   }
 
   if (error instanceof mongoose.Error.ValidationError) {

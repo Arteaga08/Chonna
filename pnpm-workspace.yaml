@@ -6,3 +6,4 @@ allowBuilds:
   sharp: true
   mongodb-memory-server: true
   unrs-resolver: true
+  bcrypt: true

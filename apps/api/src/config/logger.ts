@@ -16,6 +16,13 @@ const redact = {
     "*.email",
     "*.phone",
     "*.twoFactorCode",
+    "*.code",
+    "*.pendingToken",
+    "*.tokenHash",
+    "*.manualEntryKey",
+    "*.otpauthUrl",
+    "*.qrCodeDataUrl",
+    "*.encryptedSecret",
   ],
   censor: "[redacted]",
 };

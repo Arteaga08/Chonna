@@ -12,6 +12,7 @@ process.env.NODE_ENV = "test";
 process.env.JWT_SECRET = "test-jwt-secret-with-at-least-48-characters-000000";
 process.env.JWT_REFRESH_SECRET = "test-refresh-secret-with-at-least-48-characters-0";
 process.env.ENCRYPTION_KEY = "test-encryption-key-32-characters!";
+process.env.AUDIT_IP_HMAC_KEY = "test-audit-ip-hmac-key-32-characters";
 process.env.CLIENT_URL = "http://localhost:3000";
 process.env.MONGODB_URI = "mongodb://127.0.0.1:27017/chonna_test_placeholder";
 
