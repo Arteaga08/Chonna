@@ -55,25 +55,58 @@ function VideoPicker({ onUploaded, label = "Subir video", disabled }: VideoPicke
   const busy = state !== "idle";
   return (
     <div className="flex flex-col gap-2">
-      <input ref={inputRef} type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" className="hidden" tabIndex={-1} aria-hidden="true" onChange={(event) => void onFile(event)} />
+      <input
+        ref={inputRef}
+        type="file"
+        accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm"
+        className="hidden"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={(event) => void onFile(event)}
+      />
       {state === "uploading" ? (
         <div className="flex flex-col gap-2">
-          <div role="progressbar" aria-label="Subiendo el video" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="h-3 w-full overflow-hidden rounded-full bg-surface-raised">
-            <div className="h-full rounded-full bg-brand transition-[width] duration-200" style={{ width: `${percent}%` }} />
+          <div
+            role="progressbar"
+            aria-label="Subiendo el video"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={percent}
+            className="h-3 w-full overflow-hidden rounded-full bg-surface-raised"
+          >
+            <div
+              className="h-full rounded-full bg-brand transition-[width] duration-200"
+              style={{ width: `${percent}%` }}
+            />
           </div>
           <div className="flex items-center justify-between gap-3">
-            <p aria-live="polite" className="text-base text-ink-muted">Subiendo… {percent} %. No cierres esta pestaña.</p>
-            <Button variant="danger" size="sm" onClick={() => controller.current?.abort()}>Cancelar</Button>
+            <p aria-live="polite" className="text-base text-ink-muted">
+              Subiendo… {percent} %. No cierres esta pestaña.
+            </p>
+            <Button variant="danger" size="sm" onClick={() => controller.current?.abort()}>
+              Cancelar
+            </Button>
           </div>
         </div>
       ) : (
-        <Button variant="secondary" size="sm" loading={state === "checking"} disabled={disabled || busy} onClick={() => inputRef.current?.click()} className="self-start">
+        <Button
+          variant="secondary"
+          size="sm"
+          loading={state === "checking"}
+          disabled={disabled || busy}
+          onClick={() => inputRef.current?.click()}
+          className="self-start"
+        >
           {state !== "checking" && <UploadIcon width={16} height={16} />}
           {state === "checking" ? "Revisando el archivo…" : label}
         </Button>
       )}
       <p className="text-base text-ink-muted">MP4, MOV o WEBM de hasta 100 MB y 3 minutos.</p>
-      {error && <p role="alert" className="text-base text-danger">{error}</p>}
+      {error && (
+        <p role="alert" className="text-base text-danger">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

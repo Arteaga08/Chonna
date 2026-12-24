@@ -5,15 +5,31 @@ import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { SortableList } from "./sortable-list";
 
-interface Item { id: string; name: string }
-const ITEMS: Item[] = [{ id: "1", name: "Marketing" }, { id: "2", name: "Branding" }, { id: "3", name: "Web" }];
+interface Item {
+  id: string;
+  name: string;
+}
+const ITEMS: Item[] = [
+  { id: "1", name: "Marketing" },
+  { id: "2", name: "Branding" },
+  { id: "3", name: "Web" },
+];
 
 function Harness() {
   const [items, setItems] = useState(ITEMS);
-  return <SortableList items={items} getId={(i) => i.id} getLabel={(i) => i.name} onReorder={setItems} renderItem={(i) => <span>{i.name}</span>} />;
+  return (
+    <SortableList
+      items={items}
+      getId={(i) => i.id}
+      getLabel={(i) => i.name}
+      onReorder={setItems}
+      renderItem={(i) => <span>{i.name}</span>}
+    />
+  );
 }
 
-const order = () => screen.getAllByRole("listitem").map((li) => li.textContent?.replace(/\s/g, "") ?? "");
+const order = () =>
+  screen.getAllByRole("listitem").map((li) => li.textContent?.replace(/\s/g, "") ?? "");
 
 describe("SortableList", () => {
   it("moves items with the up/down buttons and announces the new position", async () => {

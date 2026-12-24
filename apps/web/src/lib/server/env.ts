@@ -27,7 +27,9 @@ function readServerEnv(source: Source): ServerEnv {
 
   const token = source.INTERNAL_API_TOKEN?.trim() || undefined;
   if (token ? token.length < MIN_TOKEN_LENGTH : isProduction) {
-    throw new Error(`INTERNAL_API_TOKEN es requerida y debe tener al menos ${MIN_TOKEN_LENGTH} caracteres`);
+    throw new Error(
+      `INTERNAL_API_TOKEN es requerida y debe tener al menos ${MIN_TOKEN_LENGTH} caracteres`,
+    );
   }
 
   const rawHops = source.TRUST_PROXY_HOPS?.trim();

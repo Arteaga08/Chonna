@@ -12,7 +12,12 @@ const TONES: Record<BadgeTone, string> = {
 
 function Badge({ tone = "neutral", children }: { tone?: BadgeTone; children: React.ReactNode }) {
   return (
-    <span className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 text-base font-medium", TONES[tone])}>
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-base font-medium",
+        TONES[tone],
+      )}
+    >
       {children}
     </span>
   );

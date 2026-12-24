@@ -1,4 +1,8 @@
-import { imageChangeToPayload, type ImageChange, type ImagePayload } from "@/features/media/image-change";
+import {
+  imageChangeToPayload,
+  type ImageChange,
+  type ImagePayload,
+} from "@/features/media/image-change";
 
 interface ServiceFormValues {
   name: string;

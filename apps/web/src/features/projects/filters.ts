@@ -16,7 +16,9 @@ function parseProjectFilters(params: RawParams): ProjectFilters {
   const status = firstParam(params.status);
   const service = firstParam(params.service);
   return {
-    status: (Object.values(ProjectStatus) as string[]).includes(status ?? "") ? (status as ProjectStatus) : undefined,
+    status: (Object.values(ProjectStatus) as string[]).includes(status ?? "")
+      ? (status as ProjectStatus)
+      : undefined,
     service: isObjectId(service) ? service : undefined,
     featured: firstParam(params.featured) === "true" ? true : undefined,
     search: firstParam(params.search)?.slice(0, 100),

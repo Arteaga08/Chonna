@@ -20,20 +20,31 @@ describe("activity labels", () => {
 
 describe("describeMetadata", () => {
   it("describes a lead status change with the Spanish status names", () => {
-    expect(describeMetadata("LEAD_STATUS_CHANGED", { from: "new", to: "contacted" })).toBe("Nuevo → Contactado");
+    expect(describeMetadata("LEAD_STATUS_CHANGED", { from: "new", to: "contacted" })).toBe(
+      "Nuevo → Contactado",
+    );
   });
 
   it("describes a settings change with the fields touched (never values)", () => {
-    expect(describeMetadata("SETTINGS_SECTION_UPDATED", { section: "contact", fields: "whatsapp,email" })).toBe("Contacto: whatsapp, email");
+    expect(
+      describeMetadata("SETTINGS_SECTION_UPDATED", {
+        section: "contact",
+        fields: "whatsapp,email",
+      }),
+    ).toBe("Contacto: whatsapp, email");
   });
 
   it("describes uploads", () => {
-    expect(describeMetadata("MEDIA_UPLOADED", { resourceType: "image", folder: "projects" })).toBe("Imagen · proyectos");
+    expect(describeMetadata("MEDIA_UPLOADED", { resourceType: "image", folder: "projects" })).toBe(
+      "Imagen · proyectos",
+    );
     expect(describeMetadata("MEDIA_UPLOADED", { resourceType: "video" })).toBe("Video");
   });
 
   it("describes the login method", () => {
-    expect(describeMetadata("LOGIN_SUCCEEDED", { via: "twoFactor" })).toBe("Con verificación en dos pasos");
+    expect(describeMetadata("LOGIN_SUCCEEDED", { via: "twoFactor" })).toBe(
+      "Con verificación en dos pasos",
+    );
     expect(describeMetadata("TWO_FACTOR_ENABLED", { via: "enrollment" })).toBe("Al activar el 2FA");
   });
 

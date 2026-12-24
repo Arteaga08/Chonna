@@ -74,10 +74,13 @@ function buildUpstreamRequest(
 }
 
 function failure(status: number, message: string): Response {
-  return Response.json({ status: status >= 500 ? "error" : "fail", message }, {
-    status,
-    headers: { "cache-control": "no-store" },
-  });
+  return Response.json(
+    { status: status >= 500 ? "error" : "fail", message },
+    {
+      status,
+      headers: { "cache-control": "no-store" },
+    },
+  );
 }
 
 async function forwardToApi(

@@ -22,7 +22,8 @@ const ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
   RESOURCE_NOT_FOUND: "Ya no encontramos este elemento. Puede que alguien más lo haya eliminado.",
   INVALID_STATUS_TRANSITION: "Ese cambio de estado ya no es posible. Actualizamos la vista.",
   PROJECT_NOT_PUBLISHABLE: "Faltan datos para publicar este caso. Revisa los campos marcados.",
-  SERVICE_IN_USE: "Este servicio está en uso por proyectos o prospectos. Desactívalo para ocultarlo.",
+  SERVICE_IN_USE:
+    "Este servicio está en uso por proyectos o prospectos. Desactívalo para ocultarlo.",
   MEDIA_IN_USE: "Este archivo está en uso y no se puede borrar.",
   MEDIA_NOT_CONFIGURED: "La subida de archivos no está disponible por ahora. Avísale a soporte.",
   MEDIA_INVALID_FILE: "No pudimos leer ese archivo. Usa una imagen JPG, PNG o WEBP.",
@@ -35,7 +36,11 @@ const ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
 
 /** The API writes its 4xx messages in Spanish; anything that does not look like it is not shown. */
 function looksLikeSpanishMessage(message: string): boolean {
-  return /[áéíóúñ¿¡]|\b(el|la|los|las|ya|no|tu|un|una|ese|esa|debe|debes|hay|falta|demasiad[oa]s?)\b/i.test(message) && !/error\b|exception|undefined/i.test(message);
+  return (
+    /[áéíóúñ¿¡]|\b(el|la|los|las|ya|no|tu|un|una|ese|esa|debe|debes|hay|falta|demasiad[oa]s?)\b/i.test(
+      message,
+    ) && !/error\b|exception|undefined/i.test(message)
+  );
 }
 
 interface FormErrors {

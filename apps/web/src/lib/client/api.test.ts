@@ -2,7 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiRequest, resetSessionRedirect } from "./api";
 
 function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
 }
 
 const expired = { status: "fail", message: "Tu sesión expiró", code: "SESSION_EXPIRED" };
@@ -14,7 +17,10 @@ afterEach(() => {
 
 describe("apiRequest", () => {
   it("returns data and meta on success", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ status: "success", data: [1], meta: { total: 1 } })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(json({ status: "success", data: [1], meta: { total: 1 } })),
+    );
     const result = await apiRequest<number[]>("/admin/services");
     expect(result).toEqual({ ok: true, data: [1], meta: { total: 1 } });
   });
@@ -38,7 +44,17 @@ describe("apiRequest", () => {
   it("maps API failures to code, errors and status", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(json({ status: "fail", message: "Datos inválidos", errors: { name: "Falta" }, code: "VALIDATION_FAILED" }, 400)),
+      vi.fn().mockResolvedValue(
+        json(
+          {
+            status: "fail",
+            message: "Datos inválidos",
+            errors: { name: "Falta" },
+            code: "VALIDATION_FAILED",
+          },
+          400,
+        ),
+      ),
     );
     expect(await apiRequest("/admin/services", { method: "POST", json: {} })).toEqual({
       ok: false,
@@ -56,8 +72,15 @@ describe("apiRequest", () => {
   });
 
   it("treats a non-JSON failure body as a generic failure", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<html>boom</html>", { status: 500 })));
-    expect(await apiRequest("/admin/services")).toMatchObject({ ok: false, status: 500, code: undefined });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("<html>boom</html>", { status: 500 })),
+    );
+    expect(await apiRequest("/admin/services")).toMatchObject({
+      ok: false,
+      status: 500,
+      code: undefined,
+    });
   });
 
   it("refreshes the session once and retries when the access token expired", async () => {
@@ -89,7 +112,11 @@ describe("apiRequest", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    const results = await Promise.all([apiRequest("/admin/leads"), apiRequest("/admin/services"), apiRequest("/admin/projects")]);
+    const results = await Promise.all([
+      apiRequest("/admin/leads"),
+      apiRequest("/admin/services"),
+      apiRequest("/admin/projects"),
+    ]);
 
     expect(results.every((result) => result.ok)).toBe(true);
     expect(refreshes).toBe(1);
@@ -107,7 +134,9 @@ describe("apiRequest", () => {
   });
 
   it("does not try to refresh for /auth/* calls", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(json({ status: "fail", message: "No", code: "UNAUTHENTICATED" }, 401));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(json({ status: "fail", message: "No", code: "UNAUTHENTICATED" }, 401));
     vi.stubGlobal("fetch", fetchMock);
     await apiRequest("/auth/2fa/verify", { method: "POST", json: { code: "123456" } });
     expect(fetchMock).toHaveBeenCalledTimes(1);

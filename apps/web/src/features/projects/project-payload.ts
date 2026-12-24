@@ -1,4 +1,8 @@
-import { imageChangeToPayload, type ImageChange, type ImagePayload } from "@/features/media/image-change";
+import {
+  imageChangeToPayload,
+  type ImageChange,
+  type ImagePayload,
+} from "@/features/media/image-change";
 
 interface MetricValue {
   label: string;
@@ -46,7 +50,11 @@ function parseYear(value: string): number | null | "invalid" {
   return year >= MIN_YEAR && year <= MAX_YEAR ? year : "invalid";
 }
 
-function buildProjectPayload(values: ProjectFormValues, cover: ImageChange, logo: ImageChange): ProjectPayload {
+function buildProjectPayload(
+  values: ProjectFormValues,
+  cover: ImageChange,
+  logo: ImageChange,
+): ProjectPayload {
   const year = parseYear(values.year);
   const url = values.externalUrl.trim();
   const logoPayload = imageChangeToPayload(logo);
@@ -55,7 +63,10 @@ function buildProjectPayload(values: ProjectFormValues, cover: ImageChange, logo
   const payload: ProjectPayload = {
     title: values.title.trim(),
     services: values.services,
-    client: { name: values.clientName.trim(), ...(logoPayload !== undefined ? { logo: logoPayload } : {}) },
+    client: {
+      name: values.clientName.trim(),
+      ...(logoPayload !== undefined ? { logo: logoPayload } : {}),
+    },
     year: year === "invalid" ? null : year,
     summary: values.summary.trim(),
     challenge: values.challenge.trim(),
@@ -75,11 +86,33 @@ type SectionId = "datos" | "caso" | "metricas" | "imagenes";
 
 /** Which editor section holds the field an API error key refers to (for the error summary links). */
 function mapFieldToSection(key: string): SectionId {
-  if (key === "summary" || key === "challenge" || key === "solution" || key === "results") return "caso";
+  if (key === "summary" || key === "challenge" || key === "solution" || key === "results")
+    return "caso";
   if (key.startsWith("metrics")) return "metricas";
   if (key.startsWith("cover") || key.startsWith("client.logo")) return "imagenes";
   return "datos";
 }
 
-export { buildProjectPayload, parseYear, mapFieldToSection };
+/** Indexes (as shown on screen) of the metric rows that are sent: fully empty rows are dropped. */
+function sentMetricIndexes(metrics: readonly MetricValue[]): number[] {
+  return metrics.flatMap((metric, index) =>
+    metric.label.trim() !== "" || metric.value.trim() !== "" ? [index] : [],
+  );
+}
+
+/** The API numbers metrics by what it received; this moves those errors back onto the rows on screen. */
+function remapMetricErrors(
+  errors: Record<string, string>,
+  sent: readonly number[],
+): Record<string, string> {
+  const remapped: Record<string, string> = {};
+  for (const [key, message] of Object.entries(errors)) {
+    const match = /^metrics\.(\d+)\.(.+)$/.exec(key);
+    const uiIndex = match ? sent[Number(match[1])] : undefined;
+    remapped[match && uiIndex !== undefined ? `metrics.${uiIndex}.${match[2]}` : key] = message;
+  }
+  return remapped;
+}
+
+export { buildProjectPayload, sentMetricIndexes, remapMetricErrors, parseYear, mapFieldToSection };
 export type { ProjectFormValues, ProjectPayload, MetricValue, SectionId };

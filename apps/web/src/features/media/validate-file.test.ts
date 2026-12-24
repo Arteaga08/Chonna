@@ -16,12 +16,18 @@ describe("validateImageFile", () => {
   });
 
   it("rejects other types in plain words", () => {
-    expect(validateImageFile(file("a.gif", "image/gif", MB))).toBe("Usa una imagen JPG, PNG o WEBP.");
-    expect(validateImageFile(file("a.pdf", "application/pdf", MB))).toBe("Usa una imagen JPG, PNG o WEBP.");
+    expect(validateImageFile(file("a.gif", "image/gif", MB))).toBe(
+      "Usa una imagen JPG, PNG o WEBP.",
+    );
+    expect(validateImageFile(file("a.pdf", "application/pdf", MB))).toBe(
+      "Usa una imagen JPG, PNG o WEBP.",
+    );
   });
 
   it("rejects files over 10 MB and shows the real size", () => {
-    expect(validateImageFile(file("a.jpg", "image/jpeg", 12.5 * MB))).toBe("La imagen pesa 12.5 MB; el máximo es 10 MB.");
+    expect(validateImageFile(file("a.jpg", "image/jpeg", 12.5 * MB))).toBe(
+      "La imagen pesa 12.5 MB; el máximo es 10 MB.",
+    );
   });
 
   it("rejects empty files", () => {
@@ -37,16 +43,24 @@ describe("validateVideoFile", () => {
   });
 
   it("rejects other formats by extension", () => {
-    expect(validateVideoFile(file("a.avi", "video/x-msvideo", MB), 10)).toBe("El video debe ser MP4, MOV o WEBM.");
-    expect(validateVideoFile(file("sin-extension", "video/mp4", MB), 10)).toBe("El video debe ser MP4, MOV o WEBM.");
+    expect(validateVideoFile(file("a.avi", "video/x-msvideo", MB), 10)).toBe(
+      "El video debe ser MP4, MOV o WEBM.",
+    );
+    expect(validateVideoFile(file("sin-extension", "video/mp4", MB), 10)).toBe(
+      "El video debe ser MP4, MOV o WEBM.",
+    );
   });
 
   it("rejects videos over 100 MB", () => {
-    expect(validateVideoFile(file("a.mp4", "video/mp4", 140 * MB), 10)).toBe("El video pesa 140 MB; el máximo es 100 MB.");
+    expect(validateVideoFile(file("a.mp4", "video/mp4", 140 * MB), 10)).toBe(
+      "El video pesa 140 MB; el máximo es 100 MB.",
+    );
   });
 
   it("rejects videos longer than 3 minutes and shows the real length", () => {
-    expect(validateVideoFile(file("a.mp4", "video/mp4", MB), 200)).toBe("El video dura 3:20; el máximo es 3:00.");
+    expect(validateVideoFile(file("a.mp4", "video/mp4", MB), 200)).toBe(
+      "El video dura 3:20; el máximo es 3:00.",
+    );
   });
 
   it("lets the server decide when the duration could not be read", () => {

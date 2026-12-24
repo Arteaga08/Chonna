@@ -24,7 +24,10 @@ function CredentialsStep({ notice, onSucceeded }: CredentialsStepProps) {
     setLoading(true);
     setFormError(undefined);
     setFieldErrors({});
-    const result = await apiRequest<LoginResponse>("/auth/login", { method: "POST", json: { email, password } });
+    const result = await apiRequest<LoginResponse>("/auth/login", {
+      method: "POST",
+      json: { email, password },
+    });
     setLoading(false);
     if (result.ok) {
       onSucceeded(result.data.next);
@@ -37,11 +40,41 @@ function CredentialsStep({ notice, onSucceeded }: CredentialsStepProps) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-      {notice && <p role="status" className="rounded-lg bg-warning-soft px-3 py-2 text-base text-warning">{notice}</p>}
-      <TextInput label="Correo" type="email" name="email" autoComplete="username" placeholder="ana.lopez@chonna.mx" value={email} onChange={(e) => setEmail(e.target.value)} error={fieldErrors.email} required />
-      <TextInput label="Contraseña" type="password" name="password" autoComplete="current-password" placeholder="Tu contraseña de 12 caracteres o más" value={password} onChange={(e) => setPassword(e.target.value)} error={fieldErrors.password} required />
-      {formError && <p role="alert" className="text-base text-danger">{formError}</p>}
-      <Button type="submit" loading={loading}>Continuar</Button>
+      {notice && (
+        <p role="status" className="rounded-lg bg-warning-soft px-3 py-2 text-base text-warning">
+          {notice}
+        </p>
+      )}
+      <TextInput
+        label="Correo"
+        type="email"
+        name="email"
+        autoComplete="username"
+        placeholder="ana.lopez@chonna.mx"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        error={fieldErrors.email}
+        required
+      />
+      <TextInput
+        label="Contraseña"
+        type="password"
+        name="password"
+        autoComplete="current-password"
+        placeholder="Tu contraseña de 12 caracteres o más"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        error={fieldErrors.password}
+        required
+      />
+      {formError && (
+        <p role="alert" className="text-base text-danger">
+          {formError}
+        </p>
+      )}
+      <Button type="submit" loading={loading}>
+        Continuar
+      </Button>
     </form>
   );
 }

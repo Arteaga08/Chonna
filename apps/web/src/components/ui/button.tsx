@@ -24,7 +24,16 @@ const SIZES: Record<ButtonSize, string> = {
   md: "h-11 px-4 text-lg",
 };
 
-function Button({ variant = "primary", size = "md", loading = false, disabled, className, children, type = "button", ...rest }: ButtonProps) {
+function Button({
+  variant = "primary",
+  size = "md",
+  loading = false,
+  disabled,
+  className,
+  children,
+  type = "button",
+  ...rest
+}: ButtonProps) {
   return (
     <button
       type={type}
@@ -52,7 +61,13 @@ interface IconButtonProps extends Omit<ButtonProps, "children"> {
 /** Icon-only button: the label is mandatory (accessible name and tooltip). */
 function IconButton({ label, children, variant = "ghost", className, ...rest }: IconButtonProps) {
   return (
-    <Button variant={variant} aria-label={label} title={label} className={cn("size-10 shrink-0 p-0", className)} {...rest}>
+    <Button
+      variant={variant}
+      aria-label={label}
+      title={label}
+      className={cn("size-10 shrink-0 p-0", className)}
+      {...rest}
+    >
       {children}
     </Button>
   );

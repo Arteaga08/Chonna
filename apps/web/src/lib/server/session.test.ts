@@ -18,7 +18,15 @@ describe("resolveSession", () => {
 
   it("returns null for any failure, so the guard sends the visitor to the login", () => {
     for (const status of [0, 401, 403, 500]) {
-      expect(resolveSession({ ok: false, status, code: undefined, errors: undefined, message: undefined })).toBeNull();
+      expect(
+        resolveSession({
+          ok: false,
+          status,
+          code: undefined,
+          errors: undefined,
+          message: undefined,
+        }),
+      ).toBeNull();
     }
   });
 
@@ -27,6 +35,12 @@ describe("resolveSession", () => {
   });
 
   it("rejects a role other than admin", () => {
-    expect(resolveSession({ ok: true, data: { user: { ...user, role: "guest" as never } }, meta: undefined })).toBeNull();
+    expect(
+      resolveSession({
+        ok: true,
+        data: { user: { ...user, role: "guest" as never } },
+        meta: undefined,
+      }),
+    ).toBeNull();
   });
 });

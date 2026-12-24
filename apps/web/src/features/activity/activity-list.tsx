@@ -15,10 +15,18 @@ function ActivityList({ entries }: { entries: readonly AuditLogEntry[] }) {
           <caption className="sr-only">Actividad del panel</caption>
           <thead className="border-b border-line bg-surface-raised text-base text-ink-muted">
             <tr>
-              <th scope="col" className="px-4 py-3 font-medium">Fecha</th>
-              <th scope="col" className="px-4 py-3 font-medium">Quién</th>
-              <th scope="col" className="px-4 py-3 font-medium">Qué hizo</th>
-              <th scope="col" className="px-4 py-3 font-medium">Módulo</th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Fecha
+              </th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Quién
+              </th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Qué hizo
+              </th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Módulo
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -26,13 +34,17 @@ function ActivityList({ entries }: { entries: readonly AuditLogEntry[] }) {
               const detail = describeMetadata(entry.action, entry.metadata);
               return (
                 <tr key={entry.id}>
-                  <td className="whitespace-nowrap px-4 py-3 text-ink-muted">{formatDateTime(entry.createdAt)}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-ink-muted">
+                    {formatDateTime(entry.createdAt)}
+                  </td>
                   <td className="px-4 py-3">{actorName(entry)}</td>
                   <td className="px-4 py-3">
                     {ACTION_LABELS[entry.action]}
                     {detail && <p className="text-base text-ink-muted">{detail}</p>}
                   </td>
-                  <td className="px-4 py-3"><Badge>{MODULE_LABELS[entry.module]}</Badge></td>
+                  <td className="px-4 py-3">
+                    <Badge>{MODULE_LABELS[entry.module]}</Badge>
+                  </td>
                 </tr>
               );
             })}
@@ -49,7 +61,9 @@ function ActivityList({ entries }: { entries: readonly AuditLogEntry[] }) {
                 <Badge>{MODULE_LABELS[entry.module]}</Badge>
               </div>
               {detail && <p className="text-base text-ink-muted">{detail}</p>}
-              <p className="mt-2 text-base text-ink-muted">{actorName(entry)} · {formatDateTime(entry.createdAt)}</p>
+              <p className="mt-2 text-base text-ink-muted">
+                {actorName(entry)} · {formatDateTime(entry.createdAt)}
+              </p>
             </li>
           );
         })}

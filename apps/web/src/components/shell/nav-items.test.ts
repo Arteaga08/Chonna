@@ -3,7 +3,9 @@ import { buildCrumbs } from "./nav-items";
 
 describe("buildCrumbs", () => {
   it("labels known segments in Spanish and links each level", () => {
-    expect(buildCrumbs("/admin/projects")).toEqual([{ label: "Proyectos", href: "/admin/projects" }]);
+    expect(buildCrumbs("/admin/projects")).toEqual([
+      { label: "Proyectos", href: "/admin/projects" },
+    ]);
     expect(buildCrumbs("/admin/services/new")).toEqual([
       { label: "Servicios", href: "/admin/services" },
       { label: "Nuevo", href: "/admin/services/new" },

@@ -2,18 +2,28 @@
 import type { MediaRecord } from "@chonna/shared";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type * as ValidateFileModule from "./validate-file";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { UploadVideoOptions, UploadVideoResult } from "./upload-video";
 
-const uploadVideo = vi.fn<(file: File, options: UploadVideoOptions) => Promise<UploadVideoResult>>();
-vi.mock("./upload-video", () => ({ uploadVideo: (file: File, options: UploadVideoOptions) => uploadVideo(file, options) }));
+const uploadVideo =
+  vi.fn<(file: File, options: UploadVideoOptions) => Promise<UploadVideoResult>>();
+vi.mock("./upload-video", () => ({
+  uploadVideo: (file: File, options: UploadVideoOptions) => uploadVideo(file, options),
+}));
 const readVideoDuration = vi.fn<(file: File) => Promise<number | null>>();
-vi.mock("./validate-file", async (importOriginal) => ({ ...(await importOriginal<typeof import("./validate-file")>()), readVideoDuration: (file: File) => readVideoDuration(file) }));
+vi.mock("./validate-file", async (importOriginal) => ({
+  ...(await importOriginal<typeof ValidateFileModule>()),
+  readVideoDuration: (file: File) => readVideoDuration(file),
+}));
 
 import { VideoPicker } from "./video-picker";
 
 const record = { id: "m1", url: "https://res.cloudinary.com/x/v.mp4" } as MediaRecord;
-const pick = (file: File) => userEvent.setup({ applyAccept: false }).upload(document.querySelector('input[type="file"]') as HTMLInputElement, file);
+const pick = (file: File) =>
+  userEvent
+    .setup({ applyAccept: false })
+    .upload(document.querySelector('input[type="file"]') as HTMLInputElement, file);
 const video = (name = "reel.mp4") => new File(["v"], name, { type: "video/mp4" });
 
 beforeEach(() => {
@@ -26,7 +36,9 @@ describe("VideoPicker", () => {
     readVideoDuration.mockResolvedValue(200);
     render(<VideoPicker onUploaded={vi.fn()} />);
     await pick(video());
-    expect(await screen.findByRole("alert")).toHaveTextContent("El video dura 3:20; el máximo es 3:00.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "El video dura 3:20; el máximo es 3:00.",
+    );
     expect(uploadVideo).not.toHaveBeenCalled();
   });
 
@@ -40,7 +52,13 @@ describe("VideoPicker", () => {
   it("shows progress, warns before leaving, and hands back the record", async () => {
     let finish: (result: UploadVideoResult) => void = () => {};
     let report: (percent: number) => void = () => {};
-    uploadVideo.mockImplementation((_file, options) => new Promise((resolve) => { finish = resolve; report = options.onProgress; }));
+    uploadVideo.mockImplementation(
+      (_file, options) =>
+        new Promise((resolve) => {
+          finish = resolve;
+          report = options.onProgress;
+        }),
+    );
     const onUploaded = vi.fn();
     render(<VideoPicker onUploaded={onUploaded} />);
     await pick(video());
@@ -62,9 +80,14 @@ describe("VideoPicker", () => {
   });
 
   it("cancel aborts the upload and shows no error", async () => {
-    uploadVideo.mockImplementation((_file, options) => new Promise((resolve) => {
-      options.signal?.addEventListener("abort", () => resolve({ ok: false, aborted: true, message: "Subida cancelada." }));
-    }));
+    uploadVideo.mockImplementation(
+      (_file, options) =>
+        new Promise((resolve) => {
+          options.signal?.addEventListener("abort", () =>
+            resolve({ ok: false, aborted: true, message: "Subida cancelada." }),
+          );
+        }),
+    );
     const user = userEvent.setup();
     render(<VideoPicker onUploaded={vi.fn()} />);
     await pick(video());
@@ -74,7 +97,11 @@ describe("VideoPicker", () => {
   });
 
   it("shows an upload failure inline", async () => {
-    uploadVideo.mockResolvedValue({ ok: false, aborted: false, message: "No pudimos subir el video. Intenta de nuevo." });
+    uploadVideo.mockResolvedValue({
+      ok: false,
+      aborted: false,
+      message: "No pudimos subir el video. Intenta de nuevo.",
+    });
     render(<VideoPicker onUploaded={vi.fn()} />);
     await pick(video());
     expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos subir el video");

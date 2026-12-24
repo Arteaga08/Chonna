@@ -28,7 +28,9 @@ async function LeadsPage({ searchParams }: LeadsPageProps) {
   const { data: leads, meta } = await requireOk(leadsResult);
   const { data: services } = await requireOk(servicesResult);
 
-  const hasFilters = Boolean(filters.status || filters.service || filters.from || filters.to || filters.search);
+  const hasFilters = Boolean(
+    filters.status || filters.service || filters.from || filters.to || filters.search,
+  );
   const hrefFor = (page: number) => `/admin/leads${buildQuery({ ...filters, page })}`;
 
   return (
@@ -39,7 +41,11 @@ async function LeadsPage({ searchParams }: LeadsPageProps) {
         <EmptyState
           icon={<InboxIcon width={32} height={32} />}
           title={hasFilters ? "No hay prospectos con esos filtros" : "Aún no llegan prospectos"}
-          description={hasFilters ? "Prueba quitando algún filtro o cambiando la búsqueda." : "Cuando alguien llene el formulario del sitio, aparecerá aquí."}
+          description={
+            hasFilters
+              ? "Prueba quitando algún filtro o cambiando la búsqueda."
+              : "Cuando alguien llene el formulario del sitio, aparecerá aquí."
+          }
         />
       ) : (
         <LeadsList leads={leads} />

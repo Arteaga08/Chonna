@@ -72,7 +72,13 @@ async function send<T>(path: string, options: RequestOptions): Promise<ApiResult
 
   const envelope = await readEnvelope(response);
   if (response.ok) return { ok: true, data: envelope.data as T, meta: envelope.meta };
-  return { ok: false, status: response.status, code: envelope.code, errors: envelope.errors, message: envelope.message };
+  return {
+    ok: false,
+    status: response.status,
+    code: envelope.code,
+    errors: envelope.errors,
+    message: envelope.message,
+  };
 }
 
 let refreshInFlight: Promise<boolean> | undefined;
@@ -105,7 +111,11 @@ function resetSessionRedirect(): void {
 
 async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<ApiResult<T>> {
   const result = await send<T>(path, options);
-  const expired = !result.ok && result.status === 401 && result.code !== undefined && EXPIRED_CODES.has(result.code);
+  const expired =
+    !result.ok &&
+    result.status === 401 &&
+    result.code !== undefined &&
+    EXPIRED_CODES.has(result.code);
   if (!expired || path.startsWith("/auth/")) return result;
 
   if (await refreshSession()) {

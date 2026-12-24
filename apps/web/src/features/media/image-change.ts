@@ -5,7 +5,13 @@
 type ImageChange =
   | { kind: "unchanged" }
   | { kind: "removed" }
-  | { kind: "new"; mediaId: string; alt: string; previewUrl: string; resourceType: "image" | "video" };
+  | {
+      kind: "new";
+      mediaId: string;
+      alt: string;
+      previewUrl: string;
+      resourceType: "image" | "video";
+    };
 
 interface ImagePayload {
   mediaId: string;

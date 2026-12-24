@@ -10,7 +10,9 @@ const refresh = vi.fn();
 const router = { refresh };
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 const apiRequest = vi.fn<(path: string, options?: unknown) => Promise<ApiResult<unknown>>>();
-vi.mock("@/lib/client/api", () => ({ apiRequest: (path: string, options?: unknown) => apiRequest(path, options) }));
+vi.mock("@/lib/client/api", () => ({
+  apiRequest: (path: string, options?: unknown) => apiRequest(path, options),
+}));
 
 import { LeadDetail } from "./lead-detail";
 
@@ -30,7 +32,11 @@ const lead: AdminLead = {
 };
 
 function setup(value: AdminLead = lead) {
-  render(<ToastProvider><LeadDetail lead={value} /></ToastProvider>);
+  render(
+    <ToastProvider>
+      <LeadDetail lead={value} />
+    </ToastProvider>,
+  );
   return userEvent.setup();
 }
 
@@ -48,17 +54,30 @@ describe("LeadDetail", () => {
   });
 
   it("offers only the valid transition and applies it", async () => {
-    apiRequest.mockResolvedValueOnce({ ok: true, data: { ...lead, status: "contacted" }, meta: undefined });
+    apiRequest.mockResolvedValueOnce({
+      ok: true,
+      data: { ...lead, status: "contacted" },
+      meta: undefined,
+    });
     const user = setup();
     expect(screen.queryByRole("button", { name: "Archivar" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Marcar como contactado" }));
-    expect(apiRequest).toHaveBeenCalledWith(`/admin/leads/${lead.id}/status`, { method: "PATCH", json: { status: "contacted" } });
+    expect(apiRequest).toHaveBeenCalledWith(`/admin/leads/${lead.id}/status`, {
+      method: "PATCH",
+      json: { status: "contacted" },
+    });
     expect(await screen.findByRole("button", { name: "Archivar" })).toBeInTheDocument();
     expect(refresh).toHaveBeenCalled();
   });
 
   it("explains a conflict and reloads when someone else moved the lead first", async () => {
-    apiRequest.mockResolvedValueOnce({ ok: false, status: 409, code: "INVALID_STATUS_TRANSITION", errors: undefined, message: "Transición inválida" });
+    apiRequest.mockResolvedValueOnce({
+      ok: false,
+      status: 409,
+      code: "INVALID_STATUS_TRANSITION",
+      errors: undefined,
+      message: "Transición inválida",
+    });
     const user = setup();
     await user.click(screen.getByRole("button", { name: "Marcar como contactado" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/ya no es posible/i);
@@ -70,7 +89,12 @@ describe("LeadDetail", () => {
       ...lead,
       status: "archived",
       statusHistory: [
-        { from: "new", to: "contacted", changedAt: "2026-12-21T16:00:00.000Z", actor: { id: "u1", name: "Ana López Ruiz" } },
+        {
+          from: "new",
+          to: "contacted",
+          changedAt: "2026-12-21T16:00:00.000Z",
+          actor: { id: "u1", name: "Ana López Ruiz" },
+        },
         { from: "contacted", to: "archived", changedAt: "2026-12-22T16:00:00.000Z", actor: null },
       ],
     });

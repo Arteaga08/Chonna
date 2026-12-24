@@ -1,4 +1,9 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
+import {
+  useId,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type TextareaHTMLAttributes,
+} from "react";
 import { cn } from "@/lib/cn";
 import { AlertIcon } from "./icons";
 
@@ -26,16 +31,26 @@ function Field({ label, error, helper, required, className, children }: FieldPro
   const id = useId();
   const helperId = `${id}-helper`;
   const errorId = `${id}-error`;
-  const describedBy = [helper ? helperId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined;
+  const describedBy =
+    [helper ? helperId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       <label htmlFor={id} className="text-lg font-medium text-ink">
         {label}
-        {required && <span className="text-danger" aria-hidden="true"> *</span>}
+        {required && (
+          <span className="text-danger" aria-hidden="true">
+            {" "}
+            *
+          </span>
+        )}
       </label>
       {children({ id, "aria-describedby": describedBy, "aria-invalid": error ? true : undefined })}
-      {helper && <p id={helperId} className="text-base text-ink-muted">{helper}</p>}
+      {helper && (
+        <p id={helperId} className="text-base text-ink-muted">
+          {helper}
+        </p>
+      )}
       {error && (
         <p id={errorId} role="alert" className="flex items-start gap-1.5 text-base text-danger">
           <AlertIcon width={18} height={18} className="mt-0.5 shrink-0" />
@@ -47,7 +62,7 @@ function Field({ label, error, helper, required, className, children }: FieldPro
 }
 
 const CONTROL =
-  "w-full rounded-lg border bg-surface px-3 text-lg text-ink placeholder:text-ink-muted/70 transition-colors focus-visible:border-brand focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full rounded-lg border bg-surface px-3 text-lg text-ink placeholder:text-ink-muted/80 transition-colors focus-visible:border-brand focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-60";
 
 function controlClass(hasError: boolean): string {
   return cn(CONTROL, hasError ? "border-danger" : "border-line-strong");
@@ -60,10 +75,31 @@ interface TextInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id
   fieldClassName?: string;
 }
 
-function TextInput({ label, error, helper, fieldClassName, className, required, ...rest }: TextInputProps) {
+function TextInput({
+  label,
+  error,
+  helper,
+  fieldClassName,
+  className,
+  required,
+  ...rest
+}: TextInputProps) {
   return (
-    <Field label={label} error={error} helper={helper} required={required} className={fieldClassName}>
-      {(aria) => <input {...aria} required={required} className={cn(controlClass(Boolean(error)), "h-11", className)} {...rest} />}
+    <Field
+      label={label}
+      error={error}
+      helper={helper}
+      required={required}
+      className={fieldClassName}
+    >
+      {(aria) => (
+        <input
+          {...aria}
+          required={required}
+          className={cn(controlClass(Boolean(error)), "h-11", className)}
+          {...rest}
+        />
+      )}
     </Field>
   );
 }
@@ -75,10 +111,31 @@ interface TextAreaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>
   fieldClassName?: string;
 }
 
-function TextArea({ label, error, helper, fieldClassName, className, required, ...rest }: TextAreaProps) {
+function TextArea({
+  label,
+  error,
+  helper,
+  fieldClassName,
+  className,
+  required,
+  ...rest
+}: TextAreaProps) {
   return (
-    <Field label={label} error={error} helper={helper} required={required} className={fieldClassName}>
-      {(aria) => <textarea {...aria} required={required} className={cn(controlClass(Boolean(error)), "min-h-28 py-2", className)} {...rest} />}
+    <Field
+      label={label}
+      error={error}
+      helper={helper}
+      required={required}
+      className={fieldClassName}
+    >
+      {(aria) => (
+        <textarea
+          {...aria}
+          required={required}
+          className={cn(controlClass(Boolean(error)), "min-h-28 py-2", className)}
+          {...rest}
+        />
+      )}
     </Field>
   );
 }

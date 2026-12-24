@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildProjectPayload, mapFieldToSection, parseYear, type ProjectFormValues } from "./project-payload";
+import {
+  buildProjectPayload,
+  remapMetricErrors,
+  sentMetricIndexes,
+  mapFieldToSection,
+  parseYear,
+  type ProjectFormValues,
+} from "./project-payload";
 
 const values: ProjectFormValues = {
   title: " Campaña de lanzamiento ",
@@ -10,7 +17,10 @@ const values: ProjectFormValues = {
   challenge: "Reto",
   solution: "Solución",
   results: "Resultados",
-  metrics: [{ label: " Alcance ", value: " 120 mil " }, { label: "", value: "" }],
+  metrics: [
+    { label: " Alcance ", value: " 120 mil " },
+    { label: "", value: "" },
+  ],
   externalUrl: " https://lupita.mx ",
   featured: true,
 };
@@ -40,7 +50,13 @@ describe("buildProjectPayload", () => {
       externalUrl: "https://lupita.mx",
       featured: true,
     });
-    expect(buildProjectPayload({ ...values, externalUrl: "  " }, { kind: "unchanged" }, { kind: "unchanged" }).externalUrl).toBeNull();
+    expect(
+      buildProjectPayload(
+        { ...values, externalUrl: "  " },
+        { kind: "unchanged" },
+        { kind: "unchanged" },
+      ).externalUrl,
+    ).toBeNull();
   });
 
   it("leaves cover and logo out when unchanged, and nests the logo under client", () => {
@@ -48,7 +64,11 @@ describe("buildProjectPayload", () => {
     expect("cover" in unchanged).toBe(false);
     expect("logo" in (unchanged.client ?? {})).toBe(false);
 
-    const changed = buildProjectPayload(values, { kind: "new", mediaId: "m1", alt: " Portada ", previewUrl: "u", resourceType: "video" }, { kind: "removed" });
+    const changed = buildProjectPayload(
+      values,
+      { kind: "new", mediaId: "m1", alt: " Portada ", previewUrl: "u", resourceType: "video" },
+      { kind: "removed" },
+    );
     expect(changed.cover).toEqual({ mediaId: "m1", alt: "Portada" });
     expect(changed.client?.logo).toBeNull();
   });
@@ -65,5 +85,28 @@ describe("mapFieldToSection", () => {
     expect(mapFieldToSection("cover")).toBe("imagenes");
     expect(mapFieldToSection("cover.alt")).toBe("imagenes");
     expect(mapFieldToSection("client.logo.alt")).toBe("imagenes");
+  });
+});
+
+describe("metric error remapping", () => {
+  it("keeps the indexes of the rows that are actually sent", () => {
+    const rows = [
+      { label: "", value: "" },
+      { label: "", value: "120" },
+      { label: "Alcance", value: "1" },
+    ];
+    expect(sentMetricIndexes(rows)).toEqual([1, 2]);
+  });
+
+  it("moves API metric errors (sent index) onto the row shown on screen", () => {
+    const remapped = remapMetricErrors(
+      { "metrics.0.label": "Falta el nombre", title: "Agrega un título", "metrics.1.value": "x" },
+      [1, 2],
+    );
+    expect(remapped).toEqual({
+      "metrics.1.label": "Falta el nombre",
+      title: "Agrega un título",
+      "metrics.2.value": "x",
+    });
   });
 });

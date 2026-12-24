@@ -14,7 +14,10 @@ async function EditServicePage({ params }: { params: Promise<{ id: string }> }) 
   const { data: service } = await requireOk(await apiServer<AdminService>(`/admin/services/${id}`));
   return (
     <>
-      <PageHeader title={service.name} subtitle={`Dirección en el sitio: /servicios/${service.slug}`} />
+      <PageHeader
+        title={service.name}
+        subtitle={`Dirección en el sitio: /servicios/${service.slug}`}
+      />
       <ServiceForm key={service.updatedAt} service={service} />
     </>
   );

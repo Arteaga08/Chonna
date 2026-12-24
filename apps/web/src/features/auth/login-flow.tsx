@@ -19,8 +19,14 @@ interface LoginFlowProps {
 
 const TITLES = {
   credentials: { title: "Entra al panel", hint: "Usa la cuenta que te dio el equipo de Chonna." },
-  twoFactor: { title: "Verificación en dos pasos", hint: "Escribe el código de tu app de autenticación." },
-  enroll: { title: "Activa la verificación en dos pasos", hint: "Es obligatoria para entrar al panel. Solo se hace una vez." },
+  twoFactor: {
+    title: "Verificación en dos pasos",
+    hint: "Escribe el código de tu app de autenticación.",
+  },
+  enroll: {
+    title: "Activa la verificación en dos pasos",
+    hint: "Es obligatoria para entrar al panel. Solo se hace una vez.",
+  },
 } as const;
 
 function LoginFlow({ next, resume }: LoginFlowProps) {
@@ -49,9 +55,18 @@ function LoginFlow({ next, resume }: LoginFlowProps) {
           <>
             <h1 className="font-display text-2xl text-ink">{copy.title}</h1>
             <p className="mb-5 mt-1 text-lg text-ink-muted">{copy.hint}</p>
-            {state.step === "credentials" && <CredentialsStep notice={state.notice} onSucceeded={(step) => dispatch({ type: "login-succeeded", next: step })} />}
-            {state.step === "twoFactor" && <TwoFactorStep onSucceeded={onSignedIn} onRestart={onRestart} />}
-            {state.step === "enroll" && <EnrollStep onSucceeded={onSignedIn} onRestart={onRestart} />}
+            {state.step === "credentials" && (
+              <CredentialsStep
+                notice={state.notice}
+                onSucceeded={(step) => dispatch({ type: "login-succeeded", next: step })}
+              />
+            )}
+            {state.step === "twoFactor" && (
+              <TwoFactorStep onSucceeded={onSignedIn} onRestart={onRestart} />
+            )}
+            {state.step === "enroll" && (
+              <EnrollStep onSucceeded={onSignedIn} onRestart={onRestart} />
+            )}
           </>
         )}
       </div>

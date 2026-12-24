@@ -14,7 +14,8 @@ function megabytes(bytes: number): string {
 }
 
 function validateImageFile(file: File): string | null {
-  if (!(MEDIA_LIMITS.imageAllowedMimes as readonly string[]).includes(file.type)) return "Usa una imagen JPG, PNG o WEBP.";
+  if (!(MEDIA_LIMITS.imageAllowedMimes as readonly string[]).includes(file.type))
+    return "Usa una imagen JPG, PNG o WEBP.";
   if (file.size === 0) return "El archivo está vacío.";
   if (file.size > MEDIA_LIMITS.imageMaxBytes) {
     return `La imagen pesa ${megabytes(file.size)} MB; el máximo es ${MEDIA_LIMITS.imageMaxBytes / MB} MB.`;
@@ -29,7 +30,8 @@ function videoExtension(name: string): string {
 
 /** `durationSeconds` is null when the browser could not read it (e.g. a .mov it cannot decode). */
 function validateVideoFile(file: File, durationSeconds: number | null): string | null {
-  if (!(MEDIA_LIMITS.videoAllowedFormats as readonly string[]).includes(videoExtension(file.name))) return "El video debe ser MP4, MOV o WEBM.";
+  if (!(MEDIA_LIMITS.videoAllowedFormats as readonly string[]).includes(videoExtension(file.name)))
+    return "El video debe ser MP4, MOV o WEBM.";
   if (file.size === 0) return "El archivo está vacío.";
   if (file.size > MEDIA_LIMITS.videoMaxBytes) {
     return `El video pesa ${megabytes(file.size)} MB; el máximo es ${MEDIA_LIMITS.videoMaxBytes / MB} MB.`;

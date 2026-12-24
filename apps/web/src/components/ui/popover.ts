@@ -15,7 +15,11 @@ const GAP = 4;
  * Fixed position for a portal popover anchored to `anchorRef`: below when it fits, above when not,
  * recomputed on scroll and resize so it never drifts or leaves the screen.
  */
-function usePopoverPosition(anchorRef: RefObject<HTMLElement | null>, open: boolean, height: number): PopoverPosition | null {
+function usePopoverPosition(
+  anchorRef: RefObject<HTMLElement | null>,
+  open: boolean,
+  height: number,
+): PopoverPosition | null {
   const [position, setPosition] = useState<PopoverPosition | null>(null);
 
   const compute = useCallback(() => {

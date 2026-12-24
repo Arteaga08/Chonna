@@ -11,7 +11,9 @@ const router = { replace, refresh };
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const apiRequest = vi.fn<(path: string, options?: unknown) => Promise<ApiResult<unknown>>>();
-vi.mock("@/lib/client/api", () => ({ apiRequest: (path: string, options?: unknown) => apiRequest(path, options) }));
+vi.mock("@/lib/client/api", () => ({
+  apiRequest: (path: string, options?: unknown) => apiRequest(path, options),
+}));
 
 import { LoginFlow } from "./login-flow";
 
@@ -34,17 +36,25 @@ beforeEach(() => {
 
 describe("LoginFlow", () => {
   it("logs in with password and then the 2FA code, and lands on the requested page", async () => {
-    apiRequest.mockResolvedValueOnce(ok({ next: "twoFactor" })).mockResolvedValueOnce(ok({ user: {} }));
+    apiRequest
+      .mockResolvedValueOnce(ok({ next: "twoFactor" }))
+      .mockResolvedValueOnce(ok({ user: {} }));
     const user = userEvent.setup();
     render(<LoginFlow next="/admin/leads" resume={false} />);
 
     await submitCredentials(user);
-    expect(apiRequest).toHaveBeenCalledWith("/auth/login", { method: "POST", json: { email: "ana@chonna.mx", password: "una-contraseña-larga" } });
+    expect(apiRequest).toHaveBeenCalledWith("/auth/login", {
+      method: "POST",
+      json: { email: "ana@chonna.mx", password: "una-contraseña-larga" },
+    });
 
     await user.type(await screen.findByLabelText(/código de verificación/i), "123456");
     await user.click(screen.getByRole("button", { name: "Entrar" }));
 
-    expect(apiRequest).toHaveBeenLastCalledWith("/auth/2fa/verify", { method: "POST", json: { code: "123456" } });
+    expect(apiRequest).toHaveBeenLastCalledWith("/auth/2fa/verify", {
+      method: "POST",
+      json: { code: "123456" },
+    });
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/admin/leads"));
     expect(refresh).toHaveBeenCalled();
   });
@@ -54,7 +64,9 @@ describe("LoginFlow", () => {
     const user = userEvent.setup();
     render(<LoginFlow next="/admin" resume={false} />);
     await submitCredentials(user);
-    expect(await screen.findByRole("alert")).toHaveTextContent(/correo o la contraseña no son correctos/i);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /correo o la contraseña no son correctos/i,
+    );
     expect(screen.getByLabelText(/contraseña/i)).toBeInTheDocument();
   });
 
@@ -72,7 +84,9 @@ describe("LoginFlow", () => {
   });
 
   it("shows a wrong code inline and clears the field for another try", async () => {
-    apiRequest.mockResolvedValueOnce(ok({ next: "twoFactor" })).mockResolvedValueOnce(fail(401, "TWO_FACTOR_INVALID_CODE"));
+    apiRequest
+      .mockResolvedValueOnce(ok({ next: "twoFactor" }))
+      .mockResolvedValueOnce(fail(401, "TWO_FACTOR_INVALID_CODE"));
     const user = userEvent.setup();
     render(<LoginFlow next="/admin" resume={false} />);
     await submitCredentials(user);
@@ -85,7 +99,9 @@ describe("LoginFlow", () => {
   });
 
   it("goes back to the first step with a notice when the pending login expired", async () => {
-    apiRequest.mockResolvedValueOnce(ok({ next: "twoFactor" })).mockResolvedValueOnce(fail(401, "PENDING_LOGIN_MISSING"));
+    apiRequest
+      .mockResolvedValueOnce(ok({ next: "twoFactor" }))
+      .mockResolvedValueOnce(fail(401, "PENDING_LOGIN_MISSING"));
     const user = userEvent.setup();
     render(<LoginFlow next="/admin" resume={false} />);
     await submitCredentials(user);
@@ -98,19 +114,31 @@ describe("LoginFlow", () => {
   it("enrolls: shows the QR and the manual key, then completes with the code", async () => {
     apiRequest
       .mockResolvedValueOnce(ok({ next: "twoFactorSetup" }))
-      .mockResolvedValueOnce(ok({ otpauthUrl: "otpauth://x", qrCodeDataUrl: "data:image/png;base64,AAAA", manualEntryKey: "JBSWY3DPEHPK3PXP" }))
+      .mockResolvedValueOnce(
+        ok({
+          otpauthUrl: "otpauth://x",
+          qrCodeDataUrl: "data:image/png;base64,AAAA",
+          manualEntryKey: "JBSWY3DPEHPK3PXP",
+        }),
+      )
       .mockResolvedValueOnce(ok({ user: {} }));
     const user = userEvent.setup();
     render(<LoginFlow next="/admin" resume={false} />);
     await submitCredentials(user);
 
-    expect(await screen.findByAltText(/código qr/i)).toHaveAttribute("src", "data:image/png;base64,AAAA");
+    expect(await screen.findByAltText(/código qr/i)).toHaveAttribute(
+      "src",
+      "data:image/png;base64,AAAA",
+    );
     expect(screen.getByText("JBSWY3DPEHPK3PXP")).toBeInTheDocument();
     expect(apiRequest).toHaveBeenCalledWith("/auth/2fa/enroll/begin", { method: "POST" });
 
     await user.type(screen.getByLabelText(/código de verificación/i), "654321");
     await user.click(screen.getByRole("button", { name: "Activar y entrar" }));
-    expect(apiRequest).toHaveBeenLastCalledWith("/auth/2fa/enroll/complete", { method: "POST", json: { code: "654321" } });
+    expect(apiRequest).toHaveBeenLastCalledWith("/auth/2fa/enroll/complete", {
+      method: "POST",
+      json: { code: "654321" },
+    });
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/admin"));
   });
 

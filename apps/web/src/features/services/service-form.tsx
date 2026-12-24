@@ -35,7 +35,10 @@ function ServiceForm({ service }: { service?: AdminService }) {
     setFieldErrors({});
     const payload = buildServicePayload({ name, tagline, description, isActive }, cover);
     const result = service
-      ? await apiRequest<AdminService>(`/admin/services/${service.id}`, { method: "PATCH", json: payload })
+      ? await apiRequest<AdminService>(`/admin/services/${service.id}`, {
+          method: "PATCH",
+          json: payload,
+        })
       : await apiRequest<AdminService>("/admin/services", { method: "POST", json: payload });
     setSaving(false);
     if (!result.ok) {
@@ -56,10 +59,40 @@ function ServiceForm({ service }: { service?: AdminService }) {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex max-w-3xl flex-col gap-6 rounded-2xl border border-line bg-surface p-5 sm:p-6">
-      <TextInput label="Nombre" name="name" placeholder="Campañas UGC" value={name} onChange={(e) => setName(e.target.value)} error={fieldErrors.name} maxLength={80} required />
-      <TextInput label="Frase corta" name="tagline" placeholder="Contenido real de gente real" helper="Aparece debajo del nombre en el sitio." value={tagline} onChange={(e) => setTagline(e.target.value)} error={fieldErrors.tagline} maxLength={160} />
-      <TextArea label="Descripción" name="description" placeholder="Creamos videos y fotos con creadores que hablan como tus clientes…" value={description} onChange={(e) => setDescription(e.target.value)} error={fieldErrors.description} maxLength={2000} />
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      className="flex max-w-3xl flex-col gap-6 rounded-2xl border border-line bg-surface p-5 sm:p-6"
+    >
+      <TextInput
+        label="Nombre"
+        name="name"
+        placeholder="Campañas UGC"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        error={fieldErrors.name}
+        maxLength={80}
+        required
+      />
+      <TextInput
+        label="Frase corta"
+        name="tagline"
+        placeholder="Contenido real de gente real"
+        helper="Aparece debajo del nombre en el sitio."
+        value={tagline}
+        onChange={(e) => setTagline(e.target.value)}
+        error={fieldErrors.tagline}
+        maxLength={160}
+      />
+      <TextArea
+        label="Descripción"
+        name="description"
+        placeholder="Creamos videos y fotos con creadores que hablan como tus clientes…"
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        error={fieldErrors.description}
+        maxLength={2000}
+      />
       <ImageField
         label="Imagen de portada"
         folder={ImageFolder.SERVICES}
@@ -73,14 +106,27 @@ function ServiceForm({ service }: { service?: AdminService }) {
       <div className="flex items-center justify-between gap-4 rounded-xl bg-surface-raised p-4">
         <div>
           <p className="text-lg font-medium">Visible en el sitio</p>
-          <p className="text-base text-ink-muted">Si lo apagas, el servicio se oculta pero no se borra.</p>
+          <p className="text-base text-ink-muted">
+            Si lo apagas, el servicio se oculta pero no se borra.
+          </p>
         </div>
         <Toggle label="Visible en el sitio" checked={isActive} onChange={setIsActive} />
       </div>
-      {formError && <p role="alert" className="text-base text-danger">{formError}</p>}
+      {formError && (
+        <p role="alert" className="text-base text-danger">
+          {formError}
+        </p>
+      )}
       <div className="flex flex-wrap justify-end gap-3">
-        <Link href="/admin/services" className="inline-flex h-11 items-center rounded-lg bg-danger px-4 text-lg font-medium text-white hover:brightness-90">Cancelar</Link>
-        <Button type="submit" loading={saving}>{service ? "Guardar cambios" : "Crear servicio"}</Button>
+        <Link
+          href="/admin/services"
+          className="inline-flex h-11 items-center rounded-lg bg-danger px-4 text-lg font-medium text-white hover:brightness-90"
+        >
+          Cancelar
+        </Link>
+        <Button type="submit" loading={saving}>
+          {service ? "Guardar cambios" : "Crear servicio"}
+        </Button>
       </div>
     </form>
   );

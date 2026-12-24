@@ -25,7 +25,9 @@ function parseLeadFilters(params: RawParams): LeadFilters {
   const to = firstParam(params.to);
   const sort = firstParam(params.sort);
   return {
-    status: (Object.values(LeadStatus) as string[]).includes(status ?? "") ? (status as LeadStatus) : undefined,
+    status: (Object.values(LeadStatus) as string[]).includes(status ?? "")
+      ? (status as LeadStatus)
+      : undefined,
     service: isObjectId(service) ? service : undefined,
     from: isIsoDate(from) ? from : undefined,
     to: isIsoDate(to) ? to : undefined,

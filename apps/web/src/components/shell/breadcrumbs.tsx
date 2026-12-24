@@ -15,7 +15,18 @@ function Breadcrumbs() {
           return (
             <li key={crumb.href} className="flex items-center gap-1.5">
               {index > 0 && <span aria-hidden="true">/</span>}
-              {isLast ? <span aria-current="page" className="text-ink">{crumb.label}</span> : <Link href={crumb.href} className="underline-offset-4 hover:text-brand hover:underline">{crumb.label}</Link>}
+              {isLast ? (
+                <span aria-current="page" className="text-ink">
+                  {crumb.label}
+                </span>
+              ) : (
+                <Link
+                  href={crumb.href}
+                  className="underline-offset-4 hover:text-brand hover:underline"
+                >
+                  {crumb.label}
+                </Link>
+              )}
             </li>
           );
         })}

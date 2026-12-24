@@ -9,7 +9,10 @@ async function PanelLayout({ children }: { children: React.ReactNode }) {
   const user = await requireSession();
   return (
     <MobileNavProvider>
-      <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-cream">
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-cream"
+      >
         Saltar al contenido
       </a>
       <div className="flex h-dvh">

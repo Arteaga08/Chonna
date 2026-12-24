@@ -8,7 +8,20 @@ describe("safeNextPath", () => {
   });
 
   it("falls back to /admin for anything else", () => {
-    for (const value of [null, undefined, "", "/", "/other", "//evil.example", "https://evil.example", "/admin/../x", "/adminx", "\\admin", "/admin\\evil", "/admin/login"]) {
+    for (const value of [
+      null,
+      undefined,
+      "",
+      "/",
+      "/other",
+      "//evil.example",
+      "https://evil.example",
+      "/admin/../x",
+      "/adminx",
+      "\\admin",
+      "/admin\\evil",
+      "/admin/login",
+    ]) {
       expect(safeNextPath(value), String(value)).toBe("/admin");
     }
   });

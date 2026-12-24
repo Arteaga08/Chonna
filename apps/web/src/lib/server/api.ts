@@ -41,26 +41,44 @@ async function requestApi<T>(
     return { ok: false, status: 0, code: undefined, errors: undefined, message: undefined };
   }
 
-  let envelope: { data?: unknown; meta?: PaginationMeta; message?: string; code?: ErrorCode; errors?: Record<string, string> } = {};
+  let envelope: {
+    data?: unknown;
+    meta?: PaginationMeta;
+    message?: string;
+    code?: ErrorCode;
+    errors?: Record<string, string>;
+  } = {};
   try {
     envelope = (await response.json()) as typeof envelope;
   } catch {
     // A non-JSON body is treated as an empty envelope.
   }
   if (response.ok) return { ok: true, data: envelope.data as T, meta: envelope.meta };
-  return { ok: false, status: response.status, code: envelope.code, errors: envelope.errors, message: envelope.message };
+  return {
+    ok: false,
+    status: response.status,
+    code: envelope.code,
+    errors: envelope.errors,
+    message: envelope.message,
+  };
 }
 
 async function apiServer<T>(path: string): Promise<ApiResult<T>> {
   const [cookieStore, incoming] = await Promise.all([cookies(), headers()]);
-  return requestApi<T>(path, { cookie: cookieStore.toString() || undefined, incoming }, serverEnv());
+  return requestApi<T>(
+    path,
+    { cookie: cookieStore.toString() || undefined, incoming },
+    serverEnv(),
+  );
 }
 
 /**
  * For pages: unwraps a success, sends an expired session to the login and a missing resource to
  * the 404. Any other failure throws so `error.tsx` shows a friendly message (never the raw one).
  */
-async function requireOk<T>(result: ApiResult<T>): Promise<{ data: T; meta: PaginationMeta | undefined }> {
+async function requireOk<T>(
+  result: ApiResult<T>,
+): Promise<{ data: T; meta: PaginationMeta | undefined }> {
   if (result.ok) return { data: result.data, meta: result.meta };
   if (result.status === 401) {
     const path = (await headers()).get("x-admin-path") ?? "/admin";

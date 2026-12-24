@@ -9,7 +9,10 @@ import { toFormErrors } from "@/lib/client/form-errors";
  */
 
 interface XhrLike {
-  upload: { onprogress: ((event: { lengthComputable: boolean; loaded: number; total: number }) => void) | null };
+  upload: {
+    onprogress:
+      ((event: { lengthComputable: boolean; loaded: number; total: number }) => void) | null;
+  };
   onload: (() => void) | null;
   onerror: (() => void) | null;
   onabort: (() => void) | null;
@@ -28,15 +31,21 @@ interface UploadVideoOptions {
   createXhr?: () => XhrLike;
 }
 
-type UploadVideoResult = { ok: true; record: MediaRecord } | { ok: false; aborted: boolean; message: string };
+type UploadVideoResult =
+  { ok: true; record: MediaRecord } | { ok: false; aborted: boolean; message: string };
 
 const CLOUDINARY_HOST = "api.cloudinary.com";
 const UPLOAD_TIMEOUT_MS = 15 * 60 * 1000;
 const GENERIC_FAILURE = "No pudimos subir el video. Intenta de nuevo.";
-const CONNECTION_FAILURE = "Se cortó la conexión mientras subía el video. Revisa tu internet e intenta de nuevo.";
+const CONNECTION_FAILURE =
+  "Se cortó la conexión mientras subía el video. Revisa tu internet e intenta de nuevo.";
 
 const fail = (message: string): UploadVideoResult => ({ ok: false, aborted: false, message });
-const aborted = (): UploadVideoResult => ({ ok: false, aborted: true, message: "Subida cancelada." });
+const aborted = (): UploadVideoResult => ({
+  ok: false,
+  aborted: true,
+  message: "Subida cancelada.",
+});
 
 function isCloudinaryUrl(value: string): boolean {
   try {
@@ -60,7 +69,11 @@ function buildUploadForm(file: File, signature: VideoUploadSignature): FormData 
   return form;
 }
 
-function sendToCloudinary(file: File, signature: VideoUploadSignature, options: UploadVideoOptions): Promise<UploadVideoResult | "uploaded"> {
+function sendToCloudinary(
+  file: File,
+  signature: VideoUploadSignature,
+  options: UploadVideoOptions,
+): Promise<UploadVideoResult | "uploaded"> {
   return new Promise((resolve) => {
     const xhr = (options.createXhr ?? (() => new XMLHttpRequest() as unknown as XhrLike))();
     const onAbort = () => xhr.abort();
@@ -68,16 +81,26 @@ function sendToCloudinary(file: File, signature: VideoUploadSignature, options: 
 
     xhr.timeout = UPLOAD_TIMEOUT_MS;
     xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable && event.total > 0) options.onProgress(Math.round((event.loaded / event.total) * 100));
+      if (event.lengthComputable && event.total > 0)
+        options.onProgress(Math.round((event.loaded / event.total) * 100));
     };
     xhr.onload = () => {
       cleanup();
       // The provider's own message is technical ("Invalid Signature…"): it is never shown.
       resolve(xhr.status >= 200 && xhr.status < 300 ? "uploaded" : fail(GENERIC_FAILURE));
     };
-    xhr.onerror = () => { cleanup(); resolve(fail(CONNECTION_FAILURE)); };
-    xhr.ontimeout = () => { cleanup(); resolve(fail(CONNECTION_FAILURE)); };
-    xhr.onabort = () => { cleanup(); resolve(aborted()); };
+    xhr.onerror = () => {
+      cleanup();
+      resolve(fail(CONNECTION_FAILURE));
+    };
+    xhr.ontimeout = () => {
+      cleanup();
+      resolve(fail(CONNECTION_FAILURE));
+    };
+    xhr.onabort = () => {
+      cleanup();
+      resolve(aborted());
+    };
 
     options.signal?.addEventListener("abort", onAbort, { once: true });
     xhr.open("POST", signature.uploadUrl);
@@ -88,7 +111,9 @@ function sendToCloudinary(file: File, signature: VideoUploadSignature, options: 
 async function uploadVideo(file: File, options: UploadVideoOptions): Promise<UploadVideoResult> {
   if (options.signal?.aborted) return aborted();
 
-  const signed = await apiRequest<VideoUploadSignature>("/admin/media/video-signature", { method: "POST" });
+  const signed = await apiRequest<VideoUploadSignature>("/admin/media/video-signature", {
+    method: "POST",
+  });
   if (!signed.ok) return fail(toFormErrors(signed).formError ?? GENERIC_FAILURE);
   if (options.signal?.aborted) return aborted();
   if (!isCloudinaryUrl(signed.data.uploadUrl)) return fail(GENERIC_FAILURE);
@@ -96,7 +121,10 @@ async function uploadVideo(file: File, options: UploadVideoOptions): Promise<Upl
   const sent = await sendToCloudinary(file, signed.data, options);
   if (sent !== "uploaded") return sent;
 
-  const registered = await apiRequest<MediaRecord>("/admin/media/videos", { method: "POST", json: { publicId: signed.data.publicId } });
+  const registered = await apiRequest<MediaRecord>("/admin/media/videos", {
+    method: "POST",
+    json: { publicId: signed.data.publicId },
+  });
   if (!registered.ok) return fail(toFormErrors(registered).formError ?? GENERIC_FAILURE);
   return { ok: true, record: registered.data };
 }

@@ -16,7 +16,18 @@ const OPTIONS = [
 
 function SingleHarness({ onValue }: { onValue?: (value: string) => void }) {
   const [value, setValue] = useState("");
-  return <Combobox label="Servicio" options={OPTIONS} value={value} onChange={(next) => { setValue(next); onValue?.(next); }} placeholder="Elige un servicio" />;
+  return (
+    <Combobox
+      label="Servicio"
+      options={OPTIONS}
+      value={value}
+      onChange={(next) => {
+        setValue(next);
+        onValue?.(next);
+      }}
+      placeholder="Elige un servicio"
+    />
+  );
 }
 
 describe("Combobox", () => {
@@ -66,7 +77,18 @@ describe("Combobox", () => {
     const user = userEvent.setup();
     function Multi() {
       const [value, setValue] = useState<string[]>([]);
-      return <Combobox multiple label="Servicios" options={OPTIONS} value={value} onChange={(next) => { setValue(next); onChange(next); }} />;
+      return (
+        <Combobox
+          multiple
+          label="Servicios"
+          options={OPTIONS}
+          value={value}
+          onChange={(next) => {
+            setValue(next);
+            onChange(next);
+          }}
+        />
+      );
     }
     render(<Multi />);
     await user.click(screen.getByRole("combobox"));
@@ -79,7 +101,15 @@ describe("Combobox", () => {
   });
 
   it("shows the field error next to the control", () => {
-    render(<Combobox label="Servicio" options={OPTIONS} value="" onChange={() => {}} error="Elige al menos un servicio" />);
+    render(
+      <Combobox
+        label="Servicio"
+        options={OPTIONS}
+        value=""
+        onChange={() => {}}
+        error="Elige al menos un servicio"
+      />,
+    );
     expect(screen.getByRole("alert")).toHaveTextContent("Elige al menos un servicio");
     expect(screen.getByRole("combobox")).toHaveAttribute("aria-invalid", "true");
   });
@@ -148,7 +178,17 @@ describe("ConfirmDialog", () => {
       return (
         <>
           <button onClick={() => setOpen(true)}>Borrar</button>
-          <ConfirmDialog open={open} title="¿Borrar este servicio?" description="No se puede deshacer." confirmLabel="Sí, borrar" onConfirm={() => {}} onCancel={() => { onCancel(); setOpen(false); }} />
+          <ConfirmDialog
+            open={open}
+            title="¿Borrar este servicio?"
+            description="No se puede deshacer."
+            confirmLabel="Sí, borrar"
+            onConfirm={() => {}}
+            onCancel={() => {
+              onCancel();
+              setOpen(false);
+            }}
+          />
         </>
       );
     }
@@ -172,7 +212,16 @@ describe("ConfirmDialog", () => {
   });
 
   it("renders nothing while closed", () => {
-    render(<ConfirmDialog open={false} title="x" description="y" confirmLabel="z" onConfirm={() => {}} onCancel={() => {}} />);
+    render(
+      <ConfirmDialog
+        open={false}
+        title="x"
+        description="y"
+        confirmLabel="z"
+        onConfirm={() => {}}
+        onCancel={() => {}}
+      />,
+    );
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 });

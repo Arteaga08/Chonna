@@ -57,20 +57,54 @@ function UserMenu({ user }: { user: PublicUser }) {
         onClick={() => setOpen((value) => !value)}
         className="flex h-11 items-center gap-2 rounded-lg px-3 text-lg hover:bg-surface-raised"
       >
-        <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-brand text-base font-medium text-cream">{user.firstName.charAt(0).toUpperCase()}</span>
+        <span
+          aria-hidden="true"
+          className="grid size-8 place-items-center rounded-full bg-brand text-base font-medium text-cream"
+        >
+          {user.firstName.charAt(0).toUpperCase()}
+        </span>
         <span className="hidden max-w-40 truncate sm:inline">{name}</span>
-        <ChevronDownIcon width={16} height={16} className={cn("transition-transform duration-150", open && "rotate-180")} />
+        <ChevronDownIcon
+          width={16}
+          height={16}
+          className={cn("transition-transform duration-150", open && "rotate-180")}
+        />
       </button>
       {open && (
-        <div role="menu" aria-label="Cuenta" className="animate-enter absolute right-0 top-full z-30 mt-1 w-64 rounded-xl border border-line-strong bg-surface p-1 shadow-lg">
+        <div
+          role="menu"
+          aria-label="Cuenta"
+          className="animate-enter absolute right-0 top-full z-30 mt-1 w-64 rounded-xl border border-line-strong bg-surface p-1 shadow-lg"
+        >
           <p className="truncate px-3 py-2 text-base text-ink-muted">{user.email}</p>
-          <button type="button" role="menuitem" disabled={busy} onClick={() => void signOut("/auth/logout")} className="flex h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-lg hover:bg-surface-raised">
-            <LogOutIcon width={18} height={18} />Cerrar sesión
+          <button
+            type="button"
+            role="menuitem"
+            disabled={busy}
+            onClick={() => void signOut("/auth/logout")}
+            className="flex h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-lg hover:bg-surface-raised"
+          >
+            <LogOutIcon width={18} height={18} />
+            Cerrar sesión
           </button>
-          <button type="button" role="menuitem" disabled={busy} onClick={() => { setOpen(false); setConfirmAll(true); }} className="flex h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-lg text-danger hover:bg-danger-soft">
-            <LogOutIcon width={18} height={18} />Cerrar todas mis sesiones
+          <button
+            type="button"
+            role="menuitem"
+            disabled={busy}
+            onClick={() => {
+              setOpen(false);
+              setConfirmAll(true);
+            }}
+            className="flex h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-lg text-danger hover:bg-danger-soft"
+          >
+            <LogOutIcon width={18} height={18} />
+            Cerrar todas mis sesiones
           </button>
-          {error && <p role="alert" className="px-3 py-2 text-base text-danger">{error}</p>}
+          {error && (
+            <p role="alert" className="px-3 py-2 text-base text-danger">
+              {error}
+            </p>
+          )}
         </div>
       )}
       <ConfirmDialog

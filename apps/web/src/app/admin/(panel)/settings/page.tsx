@@ -10,7 +10,10 @@ async function SettingsPage() {
   const { data } = await requireOk(await apiServer<AdminSettings>("/admin/settings"));
   return (
     <>
-      <PageHeader title="Ajustes" subtitle="Datos de contacto que se muestran en el sitio público." />
+      <PageHeader
+        title="Ajustes"
+        subtitle="Datos de contacto que se muestran en el sitio público."
+      />
       <ContactForm initial={data.contact} />
     </>
   );

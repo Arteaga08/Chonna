@@ -17,7 +17,17 @@ interface ConfirmDialogProps {
   onCancel: () => void;
 }
 
-function ConfirmDialog({ open, title, description, confirmLabel, tone = "danger", loading, error, onConfirm, onCancel }: ConfirmDialogProps) {
+function ConfirmDialog({
+  open,
+  title,
+  description,
+  confirmLabel,
+  tone = "danger",
+  loading,
+  error,
+  onConfirm,
+  onCancel,
+}: ConfirmDialogProps) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -35,7 +45,11 @@ function ConfirmDialog({ open, title, description, confirmLabel, tone = "danger"
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/50" onClick={loading ? undefined : onCancel} aria-hidden="true" />
+      <div
+        className="animate-fade absolute inset-0 bg-black/50"
+        onClick={loading ? undefined : onCancel}
+        aria-hidden="true"
+      />
       <div
         ref={ref}
         role="alertdialog"
@@ -45,12 +59,28 @@ function ConfirmDialog({ open, title, description, confirmLabel, tone = "danger"
         tabIndex={-1}
         className="animate-enter relative w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-xl"
       >
-        <h2 id={titleId} className="font-display text-2xl text-ink">{title}</h2>
-        <p id={descriptionId} className="mt-2 text-lg text-ink-muted">{description}</p>
-        {error && <p role="alert" className="mt-3 text-base text-danger">{error}</p>}
+        <h2 id={titleId} className="font-display text-2xl text-ink">
+          {title}
+        </h2>
+        <p id={descriptionId} className="mt-2 text-lg text-ink-muted">
+          {description}
+        </p>
+        {error && (
+          <p role="alert" className="mt-3 text-base text-danger">
+            {error}
+          </p>
+        )}
         <div className="mt-6 flex justify-end gap-3">
-          <Button variant="danger" onClick={onCancel} disabled={loading}>Cancelar</Button>
-          <Button variant={tone === "danger" ? "danger" : "primary"} onClick={onConfirm} loading={loading}>{confirmLabel}</Button>
+          <Button variant="danger" onClick={onCancel} disabled={loading}>
+            Cancelar
+          </Button>
+          <Button
+            variant={tone === "danger" ? "danger" : "primary"}
+            onClick={onConfirm}
+            loading={loading}
+          >
+            {confirmLabel}
+          </Button>
         </div>
       </div>
     </div>

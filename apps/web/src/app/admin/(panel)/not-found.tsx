@@ -6,7 +6,11 @@ function PanelNotFound() {
     <EmptyState
       title="No encontramos lo que buscas"
       description="Puede que ya no exista o que el enlace esté incompleto."
-      action={<Link href="/admin/leads" className="text-lg text-brand underline underline-offset-4">Ir a prospectos</Link>}
+      action={
+        <Link href="/admin/leads" className="text-lg text-brand underline underline-offset-4">
+          Ir a prospectos
+        </Link>
+      }
     />
   );
 }

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { addDays, buildMonthGrid, formatDisplayDate, formatIsoDate, parseIsoDate } from "./date-utils";
+import {
+  addDays,
+  buildMonthGrid,
+  formatDisplayDate,
+  formatIsoDate,
+  parseIsoDate,
+} from "./date-utils";
 
 describe("date-utils", () => {
   it("parses and formats YYYY-MM-DD without timezone drift", () => {

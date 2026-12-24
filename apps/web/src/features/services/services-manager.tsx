@@ -40,7 +40,10 @@ function ServicesManager({ services: initial }: { services: AdminService[] }) {
   async function saveOrder() {
     setSavingOrder(true);
     setOrderError(undefined);
-    const result = await apiRequest<AdminService[]>("/admin/services/order", { method: "PATCH", json: { ids: services.map((service) => service.id) } });
+    const result = await apiRequest<AdminService[]>("/admin/services/order", {
+      method: "PATCH",
+      json: { ids: services.map((service) => service.id) },
+    });
     setSavingOrder(false);
     if (!result.ok) {
       setOrderError(toFormErrors(result).formError);
@@ -57,7 +60,10 @@ function ServicesManager({ services: initial }: { services: AdminService[] }) {
   async function toggleActive(service: AdminService, isActive: boolean) {
     setBusyId(service.id);
     setRowError(service.id, undefined);
-    const result = await apiRequest<AdminService>(`/admin/services/${service.id}`, { method: "PATCH", json: { isActive } });
+    const result = await apiRequest<AdminService>(`/admin/services/${service.id}`, {
+      method: "PATCH",
+      json: { isActive },
+    });
     setBusyId(undefined);
     if (!result.ok) {
       setRowError(service.id, toFormErrors(result).formError);
@@ -94,13 +100,34 @@ function ServicesManager({ services: initial }: { services: AdminService[] }) {
   return (
     <>
       {orderDirty && (
-        <div role="region" aria-label="Orden sin guardar" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand/40 bg-brand-soft p-3">
+        <div
+          role="region"
+          aria-label="Orden sin guardar"
+          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand/40 bg-brand-soft p-3"
+        >
           <p className="text-lg">Cambiaste el orden. Guárdalo para verlo en el sitio.</p>
           <div className="flex gap-2">
-            <Button variant="danger" size="sm" disabled={savingOrder} onClick={() => { setServices(initial); setOrderDirty(false); setOrderError(undefined); }}>Descartar</Button>
-            <Button size="sm" loading={savingOrder} onClick={() => void saveOrder()}>Guardar orden</Button>
+            <Button
+              variant="danger"
+              size="sm"
+              disabled={savingOrder}
+              onClick={() => {
+                setServices(initial);
+                setOrderDirty(false);
+                setOrderError(undefined);
+              }}
+            >
+              Descartar
+            </Button>
+            <Button size="sm" loading={savingOrder} onClick={() => void saveOrder()}>
+              Guardar orden
+            </Button>
           </div>
-          {orderError && <p role="alert" className="w-full text-base text-danger">{orderError}</p>}
+          {orderError && (
+            <p role="alert" className="w-full text-base text-danger">
+              {orderError}
+            </p>
+          )}
         </div>
       )}
       <SortableList
@@ -108,7 +135,10 @@ function ServicesManager({ services: initial }: { services: AdminService[] }) {
         getId={(service) => service.id}
         getLabel={(service) => service.name}
         disabled={savingOrder}
-        onReorder={(next) => { setServices(next); setOrderDirty(true); }}
+        onReorder={(next) => {
+          setServices(next);
+          setOrderDirty(true);
+        }}
         renderItem={(service) => (
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-3">
@@ -121,19 +151,57 @@ function ServicesManager({ services: initial }: { services: AdminService[] }) {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xl font-medium">{service.name} {!service.isActive && <Badge>Oculto</Badge>}</p>
-                <p className="truncate text-base text-ink-muted">{service.tagline || "Sin frase corta"}</p>
+                <p className="line-clamp-2 text-xl font-medium">
+                  {service.name} {!service.isActive && <Badge>Oculto</Badge>}
+                </p>
+                <p className="line-clamp-2 text-base text-ink-muted">
+                  {service.tagline || "Sin frase corta"}
+                </p>
               </div>
               <div className="flex items-center gap-1">
-                <Toggle label={`${service.name}: visible en el sitio`} checked={service.isActive} disabled={busyId === service.id} onChange={(value) => void toggleActive(service, value)} />
-                <Link href={`/admin/services/${service.id}`} aria-label={`Editar ${service.name}`} title="Editar" className="grid size-10 place-items-center rounded-lg hover:bg-surface-raised"><EditIcon width={18} height={18} /></Link>
-                <button type="button" aria-label={`Eliminar ${service.name}`} title="Eliminar" onClick={() => { setDeleteError(undefined); setToDelete(service); }} className="grid size-10 place-items-center rounded-lg text-danger hover:bg-danger-soft"><TrashIcon width={18} height={18} /></button>
+                <Toggle
+                  label={`${service.name}: visible en el sitio`}
+                  checked={service.isActive}
+                  disabled={busyId === service.id}
+                  onChange={(value) => void toggleActive(service, value)}
+                />
+                <Link
+                  href={`/admin/services/${service.id}`}
+                  aria-label={`Editar ${service.name}`}
+                  title="Editar"
+                  className="grid size-10 place-items-center rounded-lg hover:bg-surface-raised"
+                >
+                  <EditIcon width={18} height={18} />
+                </Link>
+                <button
+                  type="button"
+                  aria-label={`Eliminar ${service.name}`}
+                  title="Eliminar"
+                  onClick={() => {
+                    setDeleteError(undefined);
+                    setToDelete(service);
+                  }}
+                  className="grid size-10 place-items-center rounded-lg text-danger hover:bg-danger-soft"
+                >
+                  <TrashIcon width={18} height={18} />
+                </button>
               </div>
             </div>
             {rowErrors[service.id] && (
-              <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-danger-soft px-3 py-2 text-base text-danger">
+              <div
+                role="alert"
+                className="flex flex-wrap items-center gap-3 rounded-lg bg-danger-soft px-3 py-2 text-base text-danger"
+              >
                 <span>{rowErrors[service.id]}</span>
-                {service.isActive && <Button size="sm" variant="secondary" onClick={() => void toggleActive(service, false)}>Desactivar en su lugar</Button>}
+                {service.isActive && (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => void toggleActive(service, false)}
+                  >
+                    Desactivar en su lugar
+                  </Button>
+                )}
               </div>
             )}
           </div>

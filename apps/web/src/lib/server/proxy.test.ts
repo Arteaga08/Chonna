@@ -29,7 +29,11 @@ describe("isSafePath", () => {
 
 describe("buildUpstreamRequest", () => {
   it("targets the API under /api/v1 and keeps the query", () => {
-    const { url } = buildUpstreamRequest(incoming("admin/leads?status=new&page=2"), ["admin", "leads"], config);
+    const { url } = buildUpstreamRequest(
+      incoming("admin/leads?status=new&page=2"),
+      ["admin", "leads"],
+      config,
+    );
     expect(url).toBe("http://api.internal:4000/api/v1/admin/leads?status=new&page=2");
   });
 
@@ -64,18 +68,21 @@ describe("buildUpstreamRequest", () => {
   });
 
   it("omits the internal token when none is configured", () => {
-    const { headers } = buildUpstreamRequest(
-      incoming("auth/me"),
-      ["auth", "me"],
-      { ...config, internalToken: undefined },
-    );
+    const { headers } = buildUpstreamRequest(incoming("auth/me"), ["auth", "me"], {
+      ...config,
+      internalToken: undefined,
+    });
     expect(headers.get("x-internal-token")).toBeNull();
   });
 
   it("gives image uploads a longer timeout", () => {
-    expect(buildUpstreamRequest(incoming("admin/media/images", { method: "POST" }), ["admin", "media", "images"], config).timeoutMs).toBeGreaterThan(
-      buildUpstreamRequest(incoming("auth/me"), ["auth", "me"], config).timeoutMs,
-    );
+    expect(
+      buildUpstreamRequest(
+        incoming("admin/media/images", { method: "POST" }),
+        ["admin", "media", "images"],
+        config,
+      ).timeoutMs,
+    ).toBeGreaterThan(buildUpstreamRequest(incoming("auth/me"), ["auth", "me"], config).timeoutMs);
   });
 });
 
@@ -88,15 +95,27 @@ describe("forwardToApi", () => {
   });
 
   it("relays status, body and every Set-Cookie, and forbids caching", async () => {
-    const upstream = new Response(JSON.stringify({ status: "success", data: { next: "twoFactor" } }), {
-      status: 200,
-      headers: { "content-type": "application/json", "transfer-encoding": "chunked" },
-    });
+    const upstream = new Response(
+      JSON.stringify({ status: "success", data: { next: "twoFactor" } }),
+      {
+        status: 200,
+        headers: { "content-type": "application/json", "transfer-encoding": "chunked" },
+      },
+    );
     upstream.headers.append("set-cookie", "pending_2fa_token=a; Path=/api/v1/auth; HttpOnly");
     upstream.headers.append("set-cookie", "other=b; Path=/; HttpOnly");
     const fetcher = vi.fn().mockResolvedValue(upstream);
 
-    const response = await forwardToApi(incoming("auth/login", { method: "POST", body: "{}", headers: { "content-type": "application/json" } }), ["auth", "login"], config, fetcher);
+    const response = await forwardToApi(
+      incoming("auth/login", {
+        method: "POST",
+        body: "{}",
+        headers: { "content-type": "application/json" },
+      }),
+      ["auth", "login"],
+      config,
+      fetcher,
+    );
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ status: "success", data: { next: "twoFactor" } });

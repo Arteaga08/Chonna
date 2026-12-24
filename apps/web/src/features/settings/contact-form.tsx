@@ -8,7 +8,12 @@ import { TextInput } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { apiRequest } from "@/lib/client/api";
 import { toFormErrors } from "@/lib/client/form-errors";
-import { buildContactPatch, toFormValues, type ContactFormValues, type ContactKey } from "./contact-diff";
+import {
+  buildContactPatch,
+  toFormValues,
+  type ContactFormValues,
+  type ContactKey,
+} from "./contact-diff";
 
 interface FieldCopy {
   key: ContactKey;
@@ -19,12 +24,49 @@ interface FieldCopy {
 }
 
 const FIELDS: readonly FieldCopy[] = [
-  { key: "whatsapp", label: "WhatsApp", description: "Número al que llegan los mensajes del botón de WhatsApp. Con lada de país y solo números.", placeholder: "526181234567", type: "tel" },
-  { key: "email", label: "Correo de contacto", description: "Correo que se muestra en el sitio para escribirles.", placeholder: "hola@chonna.mx", type: "email" },
-  { key: "instagram", label: "Instagram", description: "Enlace completo al perfil.", placeholder: "https://instagram.com/chonna.ec", type: "url" },
-  { key: "tiktok", label: "TikTok", description: "Enlace completo al perfil.", placeholder: "https://tiktok.com/@chonna.ec", type: "url" },
-  { key: "facebook", label: "Facebook", description: "Enlace completo a la página.", placeholder: "https://facebook.com/chonna.ec", type: "url" },
-  { key: "linkedin", label: "LinkedIn", description: "Enlace completo a la página de la empresa.", placeholder: "https://linkedin.com/company/chonna", type: "url" },
+  {
+    key: "whatsapp",
+    label: "WhatsApp",
+    description:
+      "Número al que llegan los mensajes del botón de WhatsApp. Con lada de país y solo números.",
+    placeholder: "526181234567",
+    type: "tel",
+  },
+  {
+    key: "email",
+    label: "Correo de contacto",
+    description: "Correo que se muestra en el sitio para escribirles.",
+    placeholder: "hola@chonna.mx",
+    type: "email",
+  },
+  {
+    key: "instagram",
+    label: "Instagram",
+    description: "Enlace completo al perfil.",
+    placeholder: "https://instagram.com/chonna.ec",
+    type: "url",
+  },
+  {
+    key: "tiktok",
+    label: "TikTok",
+    description: "Enlace completo al perfil.",
+    placeholder: "https://tiktok.com/@chonna.ec",
+    type: "url",
+  },
+  {
+    key: "facebook",
+    label: "Facebook",
+    description: "Enlace completo a la página.",
+    placeholder: "https://facebook.com/chonna.ec",
+    type: "url",
+  },
+  {
+    key: "linkedin",
+    label: "LinkedIn",
+    description: "Enlace completo a la página de la empresa.",
+    placeholder: "https://linkedin.com/company/chonna",
+    type: "url",
+  },
 ];
 
 /** Full-width settings layout: what the field is on the left, the field on the right. */
@@ -46,7 +88,10 @@ function ContactForm({ initial }: { initial: ContactSettings }) {
     setSaving(true);
     setFormError(undefined);
     setFieldErrors({});
-    const result = await apiRequest<AdminSettings>("/admin/settings/contact", { method: "PATCH", json: patch });
+    const result = await apiRequest<AdminSettings>("/admin/settings/contact", {
+      method: "PATCH",
+      json: patch,
+    });
     setSaving(false);
     if (!result.ok) {
       const failure = toFormErrors(result);
@@ -65,7 +110,10 @@ function ContactForm({ initial }: { initial: ContactSettings }) {
     <form onSubmit={onSubmit} noValidate className="rounded-2xl border border-line bg-surface">
       <ul className="divide-y divide-line">
         {FIELDS.map((field) => (
-          <li key={field.key} className="grid gap-3 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-8">
+          <li
+            key={field.key}
+            className="grid gap-3 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-8"
+          >
             <div>
               <p className="text-xl font-medium">{field.label}</p>
               <p className="max-w-prose text-base text-ink-muted">{field.description}</p>
@@ -76,7 +124,9 @@ function ContactForm({ initial }: { initial: ContactSettings }) {
               type={field.type}
               placeholder={field.placeholder}
               value={values[field.key]}
-              onChange={(event) => setValues((current) => ({ ...current, [field.key]: event.target.value }))}
+              onChange={(event) =>
+                setValues((current) => ({ ...current, [field.key]: event.target.value }))
+              }
               error={fieldErrors[field.key]}
               className="[&]:text-xl"
               fieldClassName="[&>label]:sr-only"
@@ -85,8 +135,14 @@ function ContactForm({ initial }: { initial: ContactSettings }) {
         ))}
       </ul>
       <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line p-4">
-        {formError && <p role="alert" className="mr-auto text-base text-danger">{formError}</p>}
-        <Button type="submit" loading={saving} disabled={!hasChanges}>Guardar cambios</Button>
+        {formError && (
+          <p role="alert" className="mr-auto text-base text-danger">
+            {formError}
+          </p>
+        )}
+        <Button type="submit" loading={saving} disabled={!hasChanges}>
+          Guardar cambios
+        </Button>
       </div>
     </form>
   );

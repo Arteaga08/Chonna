@@ -1,4 +1,11 @@
-import { LEAD_STATUS_LABELS, type AdminAction, type AuditAction, type AuditModule, type AuthAction, type LeadStatus } from "@chonna/shared";
+import {
+  LEAD_STATUS_LABELS,
+  type AdminAction,
+  type AuditAction,
+  type AuditModule,
+  type AuthAction,
+  type LeadStatus,
+} from "@chonna/shared";
 
 /** Spanish names for the activity view. Typed against the shared enums, so a new action fails to compile here. */
 
@@ -41,8 +48,15 @@ const MODULE_LABELS: Record<AuditModule, string> = {
 };
 
 const SETTINGS_SECTION_LABELS: Record<string, string> = { contact: "Contacto" };
-const FOLDER_LABELS: Record<string, string> = { services: "servicios", projects: "proyectos", clients: "clientes" };
-const VIA_LABELS: Record<string, string> = { twoFactor: "Con verificación en dos pasos", enrollment: "Al activar el 2FA" };
+const FOLDER_LABELS: Record<string, string> = {
+  services: "servicios",
+  projects: "proyectos",
+  clients: "clientes",
+};
+const VIA_LABELS: Record<string, string> = {
+  twoFactor: "Con verificación en dos pasos",
+  enrollment: "Al activar el 2FA",
+};
 
 type Metadata = Record<string, string | number | boolean> | null;
 
@@ -54,11 +68,15 @@ function statusLabel(value: unknown): string {
 function describeMetadata(action: AuditAction, metadata: Metadata): string {
   if (!metadata || Object.keys(metadata).length === 0) return "";
 
-  if (action === "LEAD_STATUS_CHANGED") return `${statusLabel(metadata.from)} → ${statusLabel(metadata.to)}`;
+  if (action === "LEAD_STATUS_CHANGED")
+    return `${statusLabel(metadata.from)} → ${statusLabel(metadata.to)}`;
 
   if (action === "SETTINGS_SECTION_UPDATED") {
     const section = SETTINGS_SECTION_LABELS[String(metadata.section)] ?? String(metadata.section);
-    const fields = String(metadata.fields ?? "").split(",").filter(Boolean).join(", ");
+    const fields = String(metadata.fields ?? "")
+      .split(",")
+      .filter(Boolean)
+      .join(", ");
     return fields ? `${section}: ${fields}` : section;
   }
 
@@ -68,11 +86,15 @@ function describeMetadata(action: AuditAction, metadata: Metadata): string {
     return folder ? `${kind} · ${folder}` : kind;
   }
 
-  if (action === "ADMIN_SEEDED") return metadata.outcome === "updated" ? "Cuenta actualizada" : "Cuenta nueva";
+  if (action === "ADMIN_SEEDED")
+    return metadata.outcome === "updated" ? "Cuenta actualizada" : "Cuenta nueva";
 
-  if (typeof metadata.via === "string" && VIA_LABELS[metadata.via]) return VIA_LABELS[metadata.via]!;
+  if (typeof metadata.via === "string" && VIA_LABELS[metadata.via])
+    return VIA_LABELS[metadata.via]!;
 
-  return Object.entries(metadata).map(([key, value]) => `${key}: ${value}`).join(" · ");
+  return Object.entries(metadata)
+    .map(([key, value]) => `${key}: ${value}`)
+    .join(" · ");
 }
 
 export { ACTION_LABELS, MODULE_LABELS, describeMetadata };

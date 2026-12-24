@@ -12,8 +12,7 @@ interface LoginState {
 }
 
 type LoginAction =
-  | { type: "login-succeeded"; next: LoginNextStep }
-  | { type: "restart"; notice?: string };
+  { type: "login-succeeded"; next: LoginNextStep } | { type: "restart"; notice?: string };
 
 const initialLoginState: LoginState = { step: "credentials", notice: undefined };
 
@@ -48,5 +47,11 @@ function shouldAttemptResume(marker: string | null): boolean {
   return marker === null;
 }
 
-export { loginReducer, initialLoginState, describeStepFailure, shouldAttemptResume, RESUME_MARKER_KEY };
+export {
+  loginReducer,
+  initialLoginState,
+  describeStepFailure,
+  shouldAttemptResume,
+  RESUME_MARKER_KEY,
+};
 export type { LoginState, LoginAction, LoginStep, StepFailure };

@@ -23,7 +23,10 @@ function TwoFactorStep({ onSucceeded, onRestart }: TwoFactorStepProps) {
     setLoading(true);
     setFormError(undefined);
     setFieldErrors({});
-    const result = await apiRequest<AuthSessionResponse>("/auth/2fa/verify", { method: "POST", json: { code } });
+    const result = await apiRequest<AuthSessionResponse>("/auth/2fa/verify", {
+      method: "POST",
+      json: { code },
+    });
     if (result.ok) {
       onSucceeded();
       return;
@@ -42,8 +45,14 @@ function TwoFactorStep({ onSucceeded, onRestart }: TwoFactorStepProps) {
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
       <CodeField value={code} onChange={setCode} error={fieldErrors.code} />
-      {formError && <p role="alert" className="text-base text-danger">{formError}</p>}
-      <Button type="submit" loading={loading} disabled={code.length !== 6}>Entrar</Button>
+      {formError && (
+        <p role="alert" className="text-base text-danger">
+          {formError}
+        </p>
+      )}
+      <Button type="submit" loading={loading} disabled={code.length !== 6}>
+        Entrar
+      </Button>
     </form>
   );
 }

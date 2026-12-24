@@ -5,21 +5,37 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { cn } from "@/lib/cn";
-import { ActivityIcon, BriefcaseIcon, CloseIcon, InboxIcon, LayersIcon, SettingsIcon } from "@/components/ui/icons";
+import {
+  ActivityIcon,
+  BriefcaseIcon,
+  CloseIcon,
+  InboxIcon,
+  LayersIcon,
+  SettingsIcon,
+} from "@/components/ui/icons";
 import { Logo } from "./logo";
 import { useMobileNav } from "./mobile-nav";
 import { NAV_GROUPS, type NavItem } from "./nav-items";
 
-const ICONS = { leads: InboxIcon, projects: BriefcaseIcon, services: LayersIcon, settings: SettingsIcon, activity: ActivityIcon } as const;
+const ICONS = {
+  leads: InboxIcon,
+  projects: BriefcaseIcon,
+  services: LayersIcon,
+  settings: SettingsIcon,
+  activity: ActivityIcon,
+} as const;
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
-  const isActive = (item: NavItem) => pathname === item.href || pathname.startsWith(`${item.href}/`);
+  const isActive = (item: NavItem) =>
+    pathname === item.href || pathname.startsWith(`${item.href}/`);
   return (
     <nav aria-label="Principal" className="flex flex-col gap-5">
       {NAV_GROUPS.map((group) => (
         <div key={group.title}>
-          <p className="mb-1 px-3 text-base uppercase tracking-wider text-ink-muted">{group.title}</p>
+          <p className="mb-1 px-3 text-base uppercase tracking-wider text-ink-muted">
+            {group.title}
+          </p>
           <ul className="flex flex-col gap-0.5">
             {group.items.map((item) => {
               const Icon = ICONS[item.icon];
@@ -32,7 +48,9 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "flex h-11 items-center gap-3 rounded-lg border-l-2 px-3 text-lg transition-colors",
-                      active ? "border-brand bg-brand-soft font-medium text-brand-strong" : "border-transparent text-ink hover:bg-surface-raised",
+                      active
+                        ? "border-brand bg-brand-soft font-medium text-brand-strong"
+                        : "border-transparent text-ink hover:bg-surface-raised",
                     )}
                   >
                     <Icon width={20} height={20} />
@@ -87,7 +105,12 @@ function Sidebar() {
           >
             <div className="flex items-center justify-between px-3">
               <Logo />
-              <button type="button" aria-label="Cerrar menú" onClick={closeNav} className="rounded-lg p-2 text-danger hover:bg-danger-soft">
+              <button
+                type="button"
+                aria-label="Cerrar menú"
+                onClick={closeNav}
+                className="rounded-lg p-2 text-danger hover:bg-danger-soft"
+              >
                 <CloseIcon width={22} height={22} />
               </button>
             </div>

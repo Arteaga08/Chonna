@@ -3,7 +3,9 @@ import { buildQuery, firstParam } from "./query-string";
 
 describe("buildQuery", () => {
   it("skips empty, null and undefined values", () => {
-    expect(buildQuery({ status: "new", search: "", service: undefined, page: null })).toBe("?status=new");
+    expect(buildQuery({ status: "new", search: "", service: undefined, page: null })).toBe(
+      "?status=new",
+    );
   });
 
   it("returns an empty string when nothing is set", () => {
