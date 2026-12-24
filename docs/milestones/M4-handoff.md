@@ -32,14 +32,14 @@ Ramas: `feat/m4-admin-panel` (mergeada) y `feat/m4-closure` (cierre: alt opciona
 - **`apps/web/AGENTS.md`** lo autogenera `next dev`: no se sigue ni se commitea (se puede desactivar con `agentRules: false` en `next.config.ts`).
 - TDD: los tests del proxy/env/client-ip y de los módulos de proyectos/galería se escribieron junto con la implementación en el mismo paso, no rojo-primero estricto.
 
-## TODO: prueba en vivo con Cloudinary (pendiente de credenciales)
-Cuando estén las `CLOUDINARY_*` en `apps/api/.env.development.local` (nunca por chat), levantar el harness (mongod efímero, seeds, API en 4000, web con `next build` + `next start --port 3100`) y verificar:
-- [ ] Imagen: multer → sharp → Cloudinary → registro.
-- [ ] Firma de video.
-- [ ] Subida directa con exactamente los campos firmados.
-- [ ] Registro del video y que llegue `duration` (si no, `cloudinary-provider.ts#getVideoResource` falla cerrado: corregir con test primero).
-- [ ] Portada/galería sin alt: se ve el respaldo en el panel.
-Apagar todo por puerto al terminar.
+## Hecho: prueba en vivo con Cloudinary (2026-12-24)
+Harness: mongod efímero (27555), API en 4000 y web con `next build` + `next start --port 3100`, con credenciales reales en `apps/api/.env.development.local`.
+- [x] Imagen: multer → sharp → Cloudinary → registro (201, WebP 800×600, se sirve desde `res.cloudinary.com`).
+- [x] Firma de video: host `api.cloudinary.com`, `publicId` bajo `chonna/development/projects/videos/`, `overwrite: false`, formatos `mp4,mov,webm`.
+- [x] Subida directa con exactamente los campos firmados: Cloudinary acepta (200) desde el navegador; con un campo extra sin firmar responde 401 «Invalid Signature».
+- [x] Registro del video y `duration`: **falló la primera vez**. La Admin API (`api.resource`) no devuelve `duration` si no se pide `media_metadata: true`, así que `getVideoResource` rechazaba todo video real. Corregido en `cloudinary-provider.ts` con test primero (`tests/services/cloudinary-provider.test.ts`). Con el fix: 201 con `duration: 3`; re-registro → 409.
+- [x] Portada y galería sin alt: la portada muestra «ninguno (usamos el título)» y el `alt` del `<img>` cae a «Portada de <título>»; la galería lista «Imagen 1» / «Video 2».
+- Limpieza: los activos de prueba se borraron; Cloudinary quedó sin recursos bajo `chonna/development/` (imagen y video). Todo lo levantado se apagó por puerto.
 
 ## Verificación al cierre
 Ver el mensaje de entrega: `pnpm verify`, `format:check` y `audit --prod` con resultados reales.

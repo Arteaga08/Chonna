@@ -114,8 +114,11 @@ function isNotFound(error: unknown): boolean {
 async function getVideoResource(publicId: string): Promise<ProviderAsset | null> {
   const cloudinary = client();
   try {
+    // Without media_metadata the Admin API omits `duration` for videos (verified live), which
+    // would make every real video fail the duration check.
     const result = (await cloudinary.api.resource(publicId, {
       resource_type: "video",
+      media_metadata: true,
     })) as CloudinaryResource;
     return toProviderAsset(result);
   } catch (error) {
