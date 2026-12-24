@@ -351,7 +351,7 @@ describe("admin projects: gallery", () => {
     await agent.delete(`${ADMIN}/${id}/gallery/${gallery[0]!.id}`).expect(404);
   });
 
-  it("validates items: wrong media type, missing alt, http link", async () => {
+  it("validates items: wrong media type, http link", async () => {
     const { agent } = await loginAdmin(url);
     const id = (await agent.post(ADMIN).send({ title: "Galería" }).expect(201)).body.data.id;
     const image = await createMedia();
@@ -361,12 +361,29 @@ describe("admin projects: gallery", () => {
       .expect(400);
     await agent
       .post(`${ADMIN}/${id}/gallery`)
-      .send({ type: "image", mediaId: image.id })
-      .expect(400);
-    await agent
-      .post(`${ADMIN}/${id}/gallery`)
       .send({ type: "link", url: "http://inseguro.com" })
       .expect(400);
+  });
+
+  it("accepts gallery images and project images without alt text", async () => {
+    const { agent } = await loginAdmin(url);
+    const id = (await agent.post(ADMIN).send({ title: "Sin alt" }).expect(201)).body.data.id;
+    const image = await createMedia();
+    const item = await agent
+      .post(`${ADMIN}/${id}/gallery`)
+      .send({ type: "image", mediaId: image.id })
+      .expect(201);
+    expect(JSON.stringify(item.body.data)).toContain('"alt":""');
+    const cover = await createMedia();
+    const patched = await agent
+      .patch(`${ADMIN}/${id}`)
+      .send({
+        cover: { mediaId: cover.id },
+        client: { name: "Acme", logo: { mediaId: (await createMedia()).id } },
+      })
+      .expect(200);
+    expect(patched.body.data.cover.alt).toBe("");
+    expect(patched.body.data.client.logo.alt).toBe("");
   });
 
   it("caps the gallery at 30 items", async () => {

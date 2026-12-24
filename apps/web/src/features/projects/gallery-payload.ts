@@ -23,15 +23,13 @@ function isHttpsUrl(value: string): boolean {
   }
 }
 
-/** Field errors the person can fix before sending; the API checks the same rules again. */
+/** Field errors the person can fix before sending; the API checks the same rules again. The alt text is optional. */
 function validateGalleryDraft(draft: GalleryDraft): Record<string, string> {
   if (draft.kind === "link") {
     return isHttpsUrl(draft.url.trim())
       ? {}
       : { url: "Escribe una dirección completa que empiece con https://" };
   }
-  if (draft.kind === "image" && draft.alt.trim() === "")
-    return { alt: "Describe la imagen para quien no puede verla" };
   return {};
 }
 

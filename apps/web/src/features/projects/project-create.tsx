@@ -16,6 +16,7 @@ function ProjectCreate({ services }: { services: readonly ServiceOption[] }) {
   const [saving, setSaving] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string>();
+  const [created, setCreated] = useState(false);
   const [, setDirty] = useState(false);
 
   async function create(payload: ProjectPayload): Promise<AdminProject | undefined> {
@@ -35,8 +36,17 @@ function ProjectCreate({ services }: { services: readonly ServiceOption[] }) {
       return undefined;
     }
     toast({ title: "Proyecto creado como borrador" });
-    router.push(`/admin/projects/${result.data.id}`);
-    router.refresh();
+    try {
+      router.push(`/admin/projects/${result.data.id}`);
+      router.refresh();
+    } catch {
+      // The project exists: the button must not wait forever, nor invite a second «Crear» (a duplicate).
+      setSaving(false);
+      setCreated(true);
+      setFormError(
+        "El proyecto se creó como borrador, pero no pudimos abrirlo. Búscalo en la lista de proyectos.",
+      );
+    }
     return undefined;
   }
 
@@ -47,6 +57,7 @@ function ProjectCreate({ services }: { services: readonly ServiceOption[] }) {
       formError={formError}
       conflict={false}
       saving={saving}
+      blocked={created}
       onSubmit={create}
       onDirtyChange={setDirty}
       onReloadLatest={() => undefined}

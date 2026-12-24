@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  dropMetricRowErrors,
   buildProjectPayload,
   remapMetricErrors,
   sentMetricIndexes,
@@ -108,5 +109,17 @@ describe("metric error remapping", () => {
       title: "Agrega un título",
       "metrics.2.value": "x",
     });
+  });
+});
+
+describe("dropMetricRowErrors", () => {
+  it("removes errors tied to a metric row but keeps every other error", () => {
+    expect(
+      dropMetricRowErrors({
+        "metrics.1.label": "Falta el nombre",
+        metrics: "Máximo 6",
+        title: "Agrega un título",
+      }),
+    ).toEqual({ metrics: "Máximo 6", title: "Agrega un título" });
   });
 });

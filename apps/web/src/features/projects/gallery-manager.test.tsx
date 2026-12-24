@@ -2,6 +2,7 @@
 import type { AdminProject, MediaItem } from "@chonna/shared";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/ui/toast";
 import type { ApiResult } from "@/lib/client/api";
@@ -133,5 +134,40 @@ describe("GalleryManager", () => {
     expect(apiRequest).toHaveBeenCalledWith(`/admin/projects/${PROJECT_ID}/gallery/${link(1).id}`, {
       method: "DELETE",
     });
+  });
+
+  it("moves focus to the next «Quitar», or to «Agregar imagen» after the last one", async () => {
+    function Harness() {
+      const [items, setItems] = useState([link(1), link(2)]);
+      return (
+        <ToastProvider>
+          <GalleryManager
+            projectId={PROJECT_ID}
+            items={items}
+            onProject={(project) => setItems(project.gallery)}
+            onStale={onStale}
+          />
+        </ToastProvider>
+      );
+    }
+    apiRequest.mockResolvedValueOnce({ ok: true, data: projectWith([link(2)]), meta: undefined });
+    render(<Harness />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Quitar Enlace 1" }));
+    await user.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Quitar" }),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Quitar Enlace 2" })).toHaveFocus(),
+    );
+
+    apiRequest.mockResolvedValueOnce({ ok: true, data: projectWith([]), meta: undefined });
+    await user.click(screen.getByRole("button", { name: "Quitar Enlace 2" }));
+    await user.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Quitar" }),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Agregar imagen" })).toHaveFocus(),
+    );
   });
 });

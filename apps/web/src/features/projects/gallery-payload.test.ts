@@ -38,10 +38,8 @@ describe("buildGalleryItemPayload", () => {
 });
 
 describe("validateGalleryDraft", () => {
-  it("requires the alt text of an image", () => {
-    expect(validateGalleryDraft({ ...image, alt: " " })).toEqual({
-      alt: "Describe la imagen para quien no puede verla",
-    });
+  it("lets an image go without alt text (the title is the fallback)", () => {
+    expect(validateGalleryDraft({ ...image, alt: " " })).toEqual({});
   });
   it("lets a video go without a description", () => {
     expect(validateGalleryDraft({ ...image, kind: "video", alt: "" })).toEqual({});

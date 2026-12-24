@@ -41,6 +41,8 @@ function Harness({
       label="Portada"
       folder="services"
       existing={current}
+      altFallbackLabel="el título"
+      altFallback="Portada de Campaña"
       change={change}
       onChange={(next) => {
         setChange(next);
@@ -90,7 +92,14 @@ describe("ImageField", () => {
         resourceType: "image",
       }),
     );
-    expect(await screen.findByLabelText("Texto alternativo")).toBeInTheDocument();
+    expect(await screen.findByLabelText("Texto alternativo (opcional)")).toBeInTheDocument();
+    expect(screen.getByText(/Si lo dejas vacío usaremos el título/)).toBeInTheDocument();
+  });
+
+  it("falls back to the derived alt for a saved image without text", () => {
+    render(<Harness current={{ ...existing, alt: "" }} />);
+    expect(screen.getByRole("img")).toHaveAttribute("alt", "Portada de Campaña");
+    expect(screen.getByText(/ninguno \(usamos el título\)/)).toBeInTheDocument();
   });
 
   it("shows an upload failure in plain language", async () => {

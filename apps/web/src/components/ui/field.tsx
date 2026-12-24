@@ -1,4 +1,6 @@
 import {
+  createContext,
+  useContext,
   useId,
   type InputHTMLAttributes,
   type ReactNode,
@@ -11,6 +13,16 @@ import { AlertIcon } from "./icons";
  * Label + control + helper/error wiring. The control receives `id`, `aria-describedby` and
  * `aria-invalid` through the render prop, so every field announces its error the same way.
  */
+
+/**
+ * A screen with its own error summary (a live region that takes focus) wraps its fields in this, so
+ * each message is announced once. The fields keep `aria-describedby`/`aria-invalid` either way.
+ */
+const AnnounceFieldErrors = createContext(true);
+
+function SilentFieldErrors({ children }: { children: ReactNode }) {
+  return <AnnounceFieldErrors.Provider value={false}>{children}</AnnounceFieldErrors.Provider>;
+}
 
 interface FieldRenderProps {
   id: string;
@@ -29,6 +41,7 @@ interface FieldProps {
 
 function Field({ label, error, helper, required, className, children }: FieldProps) {
   const id = useId();
+  const announce = useContext(AnnounceFieldErrors);
   const helperId = `${id}-helper`;
   const errorId = `${id}-error`;
   const describedBy =
@@ -52,7 +65,11 @@ function Field({ label, error, helper, required, className, children }: FieldPro
         </p>
       )}
       {error && (
-        <p id={errorId} role="alert" className="flex items-start gap-1.5 text-base text-danger">
+        <p
+          id={errorId}
+          role={announce ? "alert" : undefined}
+          className="flex items-start gap-1.5 text-base text-danger"
+        >
           <AlertIcon width={18} height={18} className="mt-0.5 shrink-0" />
           {error}
         </p>
@@ -140,5 +157,5 @@ function TextArea({
   );
 }
 
-export { Field, TextInput, TextArea, controlClass };
+export { Field, TextInput, TextArea, SilentFieldErrors, controlClass };
 export type { FieldRenderProps };

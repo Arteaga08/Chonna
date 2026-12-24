@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { GuardedLink } from "./navigation-guard";
 import { buildCrumbs } from "./nav-items";
 
 function Breadcrumbs() {
@@ -20,12 +20,12 @@ function Breadcrumbs() {
                   {crumb.label}
                 </span>
               ) : (
-                <Link
+                <GuardedLink
                   href={crumb.href}
                   className="underline-offset-4 hover:text-brand hover:underline"
                 >
                   {crumb.label}
-                </Link>
+                </GuardedLink>
               )}
             </li>
           );

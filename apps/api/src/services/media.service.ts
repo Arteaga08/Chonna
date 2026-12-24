@@ -29,7 +29,8 @@ interface BuildAssetOptions {
 
 /**
  * Copies a registered media entry into an embedded asset. Unknown ids and wrong types are client
- * errors on that field; images must carry an alternative text (a11y).
+ * errors on that field. The alternative text is optional: an empty one is stored as "" and the
+ * front derives a fallback from context (project title, client name, gallery position).
  */
 async function buildMediaAsset(
   mediaId: string,
@@ -51,11 +52,6 @@ async function buildMediaAsset(
     });
   }
   const cleanAlt = (alt ?? "").trim();
-  if (media.resourceType === MediaResourceType.IMAGE && cleanAlt.length === 0) {
-    throw new AppError("Revisa los datos enviados", 400, {
-      [`${options.field}.alt`]: "Describe la imagen en el texto alternativo",
-    });
-  }
   return {
     publicId: media.publicId,
     resourceType: media.resourceType,
