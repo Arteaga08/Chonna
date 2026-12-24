@@ -171,8 +171,12 @@ function buildEnv(source: EnvSource) {
     auditIpHmacKey: requireSecret(source, "AUDIT_IP_HMAC_KEY", 32),
     cookieSecure: readCookieSecure(source, nodeEnv),
     cookieDomain: readOptional(source, "COOKIE_DOMAIN"),
-    // Without it no client-IP header is trusted (req.ip is used). Becomes required with the web proxy (M4).
-    internalApiToken: readOptionalSecret(source, "INTERNAL_API_TOKEN", 48),
+    // Without it no client-IP header is trusted (req.ip is used). The web proxy (M4) sends it, so it
+    // is required in production; optional in development, where req.ip is the real socket.
+    internalApiToken:
+      requireInProduction(source, "INTERNAL_API_TOKEN", nodeEnv) === undefined
+        ? undefined
+        : requireSecret(source, "INTERNAL_API_TOKEN", 48),
 
     // Media (BACKEND_ARCHITECTURE §4): image upload is a core flow, so Cloudinary is required in
     // production. In development a missing credential answers 503, never a fake success.
