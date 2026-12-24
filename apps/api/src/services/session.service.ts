@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Types } from "mongoose";
-import { AuthAction, ErrorCode } from "@chonna/shared";
+import { AuditModule, AuthAction, ErrorCode } from "@chonna/shared";
 import { env } from "../config/env.js";
 import { Session } from "../models/session.model.js";
 import { User } from "../models/user.model.js";
@@ -85,6 +85,7 @@ async function rotateSession(rawToken: string, meta: SessionMeta = {}): Promise<
     if (existing?.revokedAt && !existing.compromisedAt) {
       await compromiseFamily(existing.familyId);
       await recordAudit({
+        module: AuditModule.AUTH,
         action: AuthAction.SESSION_REUSE_DETECTED,
         actorId: existing.userId,
         targetId: existing.userId,

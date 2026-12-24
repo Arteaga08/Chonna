@@ -23,6 +23,8 @@ const redact = {
     "*.otpauthUrl",
     "*.qrCodeDataUrl",
     "*.encryptedSecret",
+    "*.signature",
+    "*.apiSecret",
   ],
   censor: "[redacted]",
 };

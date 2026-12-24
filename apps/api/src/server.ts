@@ -2,11 +2,13 @@ import type { Server } from "node:http";
 import { buildApp } from "./app.js";
 import { connectDatabase, disconnectDatabase } from "./config/db.js";
 import { env } from "./config/env.js";
+import { warnMissingIntegrations } from "./config/integrations.js";
 import { logger } from "./config/logger.js";
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
 async function start(): Promise<void> {
+  warnMissingIntegrations();
   await connectDatabase();
 
   const app = buildApp();

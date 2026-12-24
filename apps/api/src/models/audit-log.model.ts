@@ -1,5 +1,5 @@
 import { Schema, model, type HydratedDocument, type Model, type Types } from "mongoose";
-import { AuthAction } from "@chonna/shared";
+import { AdminAction, AuditModule, AuthAction, type AuditAction } from "@chonna/shared";
 
 /**
  * Append-only audit trail (BACKEND_SECURITY §10): only `create` is allowed; every update, replace
@@ -10,8 +10,8 @@ import { AuthAction } from "@chonna/shared";
 type AuditActorType = "user" | "system";
 
 interface AuditLogAttrs {
-  action: AuthAction;
-  module: string;
+  action: AuditAction;
+  module: AuditModule;
   actorType: AuditActorType;
   actorId?: Types.ObjectId;
   targetId?: Types.ObjectId;
@@ -26,10 +26,12 @@ type AuditLogModel = Model<AuditLogAttrs>;
 
 const USER_AGENT_MAX_LENGTH = 200;
 
+const AUDIT_ACTIONS: AuditAction[] = [...Object.values(AuthAction), ...Object.values(AdminAction)];
+
 const auditLogSchema = new Schema<AuditLogAttrs, AuditLogModel>(
   {
-    action: { type: String, enum: Object.values(AuthAction), required: true },
-    module: { type: String, required: true },
+    action: { type: String, enum: AUDIT_ACTIONS, required: true },
+    module: { type: String, enum: Object.values(AuditModule), required: true },
     actorType: { type: String, enum: ["user", "system"], required: true },
     actorId: { type: Schema.Types.ObjectId, ref: "User" },
     targetId: { type: Schema.Types.ObjectId },
@@ -42,6 +44,7 @@ const auditLogSchema = new Schema<AuditLogAttrs, AuditLogModel>(
 
 auditLogSchema.index({ actorId: 1, createdAt: -1 });
 auditLogSchema.index({ module: 1, createdAt: -1 });
+auditLogSchema.index({ createdAt: -1 });
 
 function refuse(): never {
   throw new Error("El registro de auditoría es append-only: no se puede modificar ni borrar");

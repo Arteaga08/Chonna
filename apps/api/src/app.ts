@@ -29,6 +29,9 @@ function buildApp(): Express {
   app.use(helmet());
   app.use(httpLogger);
   app.use(cors(corsOptions));
+  // Admin bodies (case studies with long texts) get 64 kb; the global parser skips an already
+  // parsed body, so every other route keeps the 10 kb cap.
+  app.use("/api/v1/admin", express.json({ limit: "64kb" }));
   app.use(express.json({ limit: "10kb" }));
   app.use(cookieParser());
   app.use(mongoSanitize);

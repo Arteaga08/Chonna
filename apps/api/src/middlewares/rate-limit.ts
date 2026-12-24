@@ -134,8 +134,19 @@ const twoFactorRateLimiter = createRateLimiter({
   },
 });
 
+/**
+ * Public contact form: 10 submissions / 15 min per IP (BACKEND_SECURITY §7, public resource with
+ * side effects). Counts every request, honeypot and invalid ones included.
+ */
+const leadRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: "Ya recibimos varios mensajes desde tu conexión; intenta de nuevo en unos minutos.",
+});
+
 export {
   createRateLimiter,
+  leadRateLimiter,
   globalRateLimiter,
   loginRateLimiter,
   loginAccountRateLimiter,

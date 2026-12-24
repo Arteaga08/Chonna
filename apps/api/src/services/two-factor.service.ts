@@ -1,7 +1,7 @@
 import { generateSecret, generateURI, verifySync } from "otplib";
 import QRCode from "qrcode";
 import type { Types } from "mongoose";
-import { AuthAction, ErrorCode } from "@chonna/shared";
+import { AuditModule, AuthAction, ErrorCode } from "@chonna/shared";
 import { User } from "../models/user.model.js";
 import { AppError } from "../utils/app-error.js";
 import { decryptSecret, encryptSecret } from "../utils/crypto.js";
@@ -187,6 +187,7 @@ async function assertValidCode(
   if ((reserved.twoFactor.failedAttempts ?? 0) > MAX_CODE_ATTEMPTS) {
     // Only the attempt that crosses the limit audits: later ones never get here.
     await recordAudit({
+      module: AuditModule.AUTH,
       action: AuthAction.TWO_FACTOR_LOCKED,
       actorId: userId,
       targetId: userId,
@@ -205,6 +206,7 @@ async function assertValidCode(
   });
   if (!result.valid) {
     await recordAudit({
+      module: AuditModule.AUTH,
       action: AuthAction.TWO_FACTOR_FAILED,
       actorId: userId,
       targetId: userId,
@@ -238,6 +240,7 @@ async function assertValidCode(
   );
   if (accepted.modifiedCount === 0) {
     await recordAudit({
+      module: AuditModule.AUTH,
       action: AuthAction.TWO_FACTOR_FAILED,
       actorId: userId,
       targetId: userId,
@@ -282,6 +285,7 @@ async function enableTwoFactor(
   );
   if (enabledNow.modifiedCount === 0) throw enrollmentExpiredError();
   await recordAudit({
+    module: AuditModule.AUTH,
     action: AuthAction.TWO_FACTOR_ENABLED,
     actorId: userId,
     targetId: userId,

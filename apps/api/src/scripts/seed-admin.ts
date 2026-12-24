@@ -1,5 +1,5 @@
 import { pathToFileURL } from "node:url";
-import { AuthAction, UserRole } from "@chonna/shared";
+import { AuditModule, AuthAction, UserRole } from "@chonna/shared";
 import { connectDatabase, disconnectDatabase } from "../config/db.js";
 import { env } from "../config/env.js";
 import { logger } from "../config/logger.js";
@@ -57,6 +57,7 @@ async function seedAdmin(options: SeedAdminOptions): Promise<SeedAdminResult> {
     await existing.save();
     await revokeAllForUser(existing._id);
     await recordAudit({
+      module: AuditModule.AUTH,
       action: AuthAction.ADMIN_SEEDED,
       actorType: "system",
       targetId: existing._id,
@@ -75,6 +76,7 @@ async function seedAdmin(options: SeedAdminOptions): Promise<SeedAdminResult> {
     role: UserRole.ADMIN,
   });
   await recordAudit({
+    module: AuditModule.AUTH,
     action: AuthAction.ADMIN_SEEDED,
     actorType: "system",
     targetId: created._id,

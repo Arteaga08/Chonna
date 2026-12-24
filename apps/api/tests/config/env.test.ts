@@ -48,6 +48,32 @@ describe("buildEnv", () => {
 
   describe("production", () => {
     const prod = { ...base, NODE_ENV: "production" };
+    const cloudinaryVars = {
+      CLOUDINARY_CLOUD_NAME: "chonna",
+      CLOUDINARY_API_KEY: "123",
+      CLOUDINARY_API_SECRET: "secret",
+    };
+
+    it("requires the Cloudinary credentials (image uploads are a core flow)", () => {
+      const ready = { ...prod, CLIENT_URL: "https://chonna.mx", TRUST_PROXY_HOPS: "1" };
+      expect(() => buildEnv(ready)).toThrow(/CLOUDINARY_CLOUD_NAME/);
+      expect(() => buildEnv({ ...ready, ...cloudinaryVars, CLOUDINARY_API_SECRET: "" })).toThrow(
+        /CLOUDINARY_API_SECRET/,
+      );
+    });
+
+    it("keeps notifications and revalidation optional (fail-soft)", () => {
+      const env = buildEnv({
+        ...prod,
+        CLIENT_URL: "https://chonna.mx",
+        TRUST_PROXY_HOPS: "1",
+        ...cloudinaryVars,
+      });
+      expect(env.resendApiKey).toBeUndefined();
+      expect(env.telegramBotToken).toBeUndefined();
+      expect(env.webRevalidateUrl).toBeUndefined();
+      expect(env.cloudinaryFolder).toBe("chonna/production");
+    });
 
     it("requires CLIENT_URL and TRUST_PROXY_HOPS", () => {
       expect(() => buildEnv({ ...prod, TRUST_PROXY_HOPS: "1" })).toThrow(/CLIENT_URL/);
@@ -57,7 +83,12 @@ describe("buildEnv", () => {
     });
 
     it("enables rate limiting by default and accepts a full config", () => {
-      const env = buildEnv({ ...prod, CLIENT_URL: "https://chonna.mx", TRUST_PROXY_HOPS: "1" });
+      const env = buildEnv({
+        ...prod,
+        CLIENT_URL: "https://chonna.mx",
+        TRUST_PROXY_HOPS: "1",
+        ...cloudinaryVars,
+      });
       expect(env.rateLimitEnabled).toBe(true);
       expect(env.trustProxyHops).toBe(1);
     });
@@ -90,6 +121,9 @@ describe("buildEnv", () => {
         NODE_ENV: "production",
         CLIENT_URL: "https://chonna.mx",
         TRUST_PROXY_HOPS: "1",
+        CLOUDINARY_CLOUD_NAME: "chonna",
+        CLOUDINARY_API_KEY: "123",
+        CLOUDINARY_API_SECRET: "secret",
       };
       expect(buildEnv(prod).cookieSecure).toBe(true);
     });
@@ -102,6 +136,9 @@ describe("buildEnv", () => {
         NODE_ENV: "production",
         CLIENT_URL: "https://chonna.mx",
         TRUST_PROXY_HOPS: "1",
+        CLOUDINARY_CLOUD_NAME: "chonna",
+        CLOUDINARY_API_KEY: "123",
+        CLOUDINARY_API_SECRET: "secret",
       };
       expect(() => buildEnv({ ...prod, COOKIE_SECURE: "false" })).toThrow(/COOKIE_SECURE/);
     });
@@ -126,6 +163,36 @@ describe("buildEnv", () => {
       const env = buildEnv({ ...base, SEED_ADMIN_EMAIL: "a@chonna.mx", SEED_ADMIN_PASSWORD: "x" });
       expect(env.seedAdmin.email).toBe("a@chonna.mx");
       expect(env.seedAdmin.password).toBe("x");
+    });
+  });
+
+  describe("domain integrations", () => {
+    it("defaults the Cloudinary folder and the Resend sender per environment", () => {
+      const env = buildEnv(base);
+      expect(env.cloudinaryFolder).toBe("chonna/development");
+      expect(env.resendFromEmail).toBe("onboarding@resend.dev");
+      expect(env.adminAlertEmails).toEqual([]);
+    });
+
+    it("splits ADMIN_ALERT_EMAIL by comma and rejects an invalid address", () => {
+      const env = buildEnv({ ...base, ADMIN_ALERT_EMAIL: " a@chonna.mx , b@chonna.mx " });
+      expect(env.adminAlertEmails).toEqual(["a@chonna.mx", "b@chonna.mx"]);
+      expect(() => buildEnv({ ...base, ADMIN_ALERT_EMAIL: "a@chonna.mx,nope" })).toThrow(
+        /ADMIN_ALERT_EMAIL/,
+      );
+    });
+
+    it("requires a long REVALIDATE_SECRET and an http(s) WEB_REVALIDATE_URL when present", () => {
+      expect(() => buildEnv({ ...base, REVALIDATE_SECRET: "short" })).toThrow(/REVALIDATE_SECRET/);
+      expect(() => buildEnv({ ...base, WEB_REVALIDATE_URL: "ftp://x" })).toThrow(
+        /WEB_REVALIDATE_URL/,
+      );
+      const env = buildEnv({
+        ...base,
+        WEB_REVALIDATE_URL: "http://localhost:3000/api/revalidate",
+        REVALIDATE_SECRET: "r".repeat(48),
+      });
+      expect(env.webRevalidateUrl).toBe("http://localhost:3000/api/revalidate");
     });
   });
 });

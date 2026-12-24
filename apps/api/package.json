@@ -18,6 +18,8 @@
     "test:watch": "vitest",
     "seed:admin": "NODE_ENV=development DOTENV_CONFIG_PATH=.env.development.local tsx src/scripts/seed-admin.ts",
     "seed:admin:prod": "node dist/scripts/seed-admin.js --force",
+    "seed:services": "NODE_ENV=development DOTENV_CONFIG_PATH=.env.development.local tsx src/scripts/seed-services.ts",
+    "seed:services:prod": "node dist/scripts/seed-services.js",
     "2fa:reset-admin": "node dist/scripts/reset-admin-two-factor.js --force",
     "2fa:reset-admin:dev": "NODE_ENV=development DOTENV_CONFIG_PATH=.env.development.local tsx src/scripts/reset-admin-two-factor.ts",
     "2fa:revoke-admins-without": "node dist/scripts/revoke-admins-without-2fa.js",
@@ -28,6 +30,7 @@
   "dependencies": {
     "@chonna/shared": "workspace:*",
     "bcrypt": "^6.0.0",
+    "cloudinary": "^2.12.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
@@ -37,10 +40,13 @@
     "joi": "^18.3.2",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.6",
+    "multer": "^2.5.0",
     "otplib": "^13.6.0",
     "pino": "^9.6.0",
     "pino-http": "^10.4.0",
     "qrcode": "^1.5.4",
+    "resend": "^6.51.0",
+    "sharp": "^0.35.6",
     "xss": "^1.0.15"
   },
   "devDependencies": {
@@ -49,6 +55,7 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.3",
     "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.3.0",
     "@types/node": "^22.15.0",
     "@types/qrcode": "^1.5.6",
     "@types/supertest": "^6.0.3",
