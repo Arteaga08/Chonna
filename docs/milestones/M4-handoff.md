@@ -32,5 +32,14 @@ Ramas: `feat/m4-admin-panel` (mergeada) y `feat/m4-closure` (cierre: alt opciona
 - **`apps/web/AGENTS.md`** lo autogenera `next dev`: no se sigue ni se commitea (se puede desactivar con `agentRules: false` en `next.config.ts`).
 - TDD: los tests del proxy/env/client-ip y de los módulos de proyectos/galería se escribieron junto con la implementación en el mismo paso, no rojo-primero estricto.
 
+## TODO: prueba en vivo con Cloudinary (pendiente de credenciales)
+Cuando estén las `CLOUDINARY_*` en `apps/api/.env.development.local` (nunca por chat), levantar el harness (mongod efímero, seeds, API en 4000, web con `next build` + `next start --port 3100`) y verificar:
+- [ ] Imagen: multer → sharp → Cloudinary → registro.
+- [ ] Firma de video.
+- [ ] Subida directa con exactamente los campos firmados.
+- [ ] Registro del video y que llegue `duration` (si no, `cloudinary-provider.ts#getVideoResource` falla cerrado: corregir con test primero).
+- [ ] Portada/galería sin alt: se ve el respaldo en el panel.
+Apagar todo por puerto al terminar.
+
 ## Verificación al cierre
 Ver el mensaje de entrega: `pnpm verify`, `format:check` y `audit --prod` con resultados reales.
