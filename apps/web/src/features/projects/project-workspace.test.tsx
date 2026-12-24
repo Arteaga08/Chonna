@@ -3,12 +3,20 @@ import type { AdminProject } from "@chonna/shared";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NavigationGuardProvider } from "@/components/shell/navigation-guard";
 import { ToastProvider } from "@/components/ui/toast";
 import type { ApiResult } from "@/lib/client/api";
 
 const push = vi.fn();
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
 const apiRequest =
   vi.fn<
     (path: string, options?: { method?: string; json?: unknown }) => Promise<ApiResult<unknown>>
@@ -64,7 +72,9 @@ function ok<T>(data: T): ApiResult<T> {
 function setup(project: AdminProject = draft) {
   render(
     <ToastProvider>
-      <ProjectWorkspace initialProject={project} services={services} />
+      <NavigationGuardProvider>
+        <ProjectWorkspace initialProject={project} services={services} />
+      </NavigationGuardProvider>
     </ToastProvider>,
   );
   return userEvent.setup();
@@ -203,9 +213,73 @@ describe("ProjectWorkspace", () => {
       "/admin/projects",
     );
     await user.type(screen.getByLabelText(/Cliente/), "Don Pepe");
-    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+    await user.click(screen.getByRole("link", { name: "Cancelar" }));
     expect(push).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Salir sin guardar" }));
     expect(push).toHaveBeenCalledWith("/admin/projects");
+  });
+
+  it("drops stale metric errors when a row is removed, and focuses the next «Quitar»", async () => {
+    apiRequest.mockResolvedValueOnce(
+      fail(400, {
+        code: "VALIDATION_FAILED",
+        errors: { "metrics.1.value": "Falta el valor" },
+      }),
+    );
+    const user = setup();
+    for (let n = 0; n < 3; n += 1) {
+      await user.click(screen.getByRole("button", { name: "Agregar métrica" }));
+    }
+    const names = screen.getAllByLabelText("Nombre");
+    await user.type(names[0]!, "Alcance");
+    await user.type(names[1]!, "Ventas");
+    await user.type(names[2]!, "Visitas");
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    expect((await screen.findAllByText("Falta el valor")).length).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole("button", { name: "Quitar la métrica 1" }));
+    expect(screen.queryAllByText("Falta el valor")).toHaveLength(0);
+    expect(screen.getByRole("button", { name: "Quitar la métrica 1" })).toHaveFocus();
+  });
+
+  it("announces a field error once: the summary is the live region", async () => {
+    apiRequest.mockResolvedValueOnce(
+      fail(400, {
+        code: "VALIDATION_FAILED",
+        errors: { externalUrl: "Debe empezar con https://" },
+      }),
+    );
+    const user = setup();
+    await user.type(screen.getByLabelText("Enlace externo"), "http://sitio.com");
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    await screen.findByText("Revisa estos campos");
+    const announcing = screen
+      .getAllByRole("alert")
+      .filter((node) => node.textContent?.includes("Debe empezar con https://"));
+    expect(announcing).toHaveLength(1);
+    expect(announcing[0]).toHaveTextContent("Revisa estos campos");
+    // The generic form message would repeat the summary: it is not a second live region.
+    expect(screen.queryByRole("alert", { name: /Revisa los campos marcados/ })).toBeNull();
+    expect(screen.getByText("Revisa los campos marcados.").closest("[role=alert]")).toBeNull();
+  });
+
+  it("returns focus to the summary when the same errors come back on a new attempt", async () => {
+    const failure = () =>
+      fail(400, {
+        code: "VALIDATION_FAILED",
+        errors: { externalUrl: "Debe empezar con https://" },
+      });
+    apiRequest.mockResolvedValueOnce(failure()).mockResolvedValueOnce(failure());
+    const user = setup();
+    await user.type(screen.getByLabelText("Enlace externo"), "http://sitio.com");
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    const summary = (await screen.findByText("Revisa estos campos")).closest("[role=alert]")!;
+    await waitFor(() => expect(summary).toHaveFocus());
+    await user.click(screen.getByLabelText("Enlace externo"));
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    await waitFor(() => expect(apiRequest).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(screen.getByText("Revisa estos campos").closest("[role=alert]")).toHaveFocus(),
+    );
   });
 });

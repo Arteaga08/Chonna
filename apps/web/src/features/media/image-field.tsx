@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { TextInput } from "@/components/ui/field";
 import { ImageIcon, UploadIcon } from "@/components/ui/icons";
 import { toFormErrors } from "@/lib/client/form-errors";
+import { decodeXssEntities } from "@/lib/decode-xss-entities";
 import { VideoPicker } from "./video-picker";
 import { cn } from "@/lib/cn";
 import type { ImageChange } from "./image-change";
@@ -26,6 +27,10 @@ interface ImageFieldProps {
   disabled?: boolean;
   /** Covers may be a video too; logos and service covers are images only. */
   allowVideo?: boolean;
+  /** What an empty alt falls back to, as said to the person: «el título», «el nombre del cliente»… */
+  altFallbackLabel: string;
+  /** The derived alt itself, used for the preview of a saved image with no text. */
+  altFallback: string;
 }
 
 function ImageField({
@@ -39,6 +44,8 @@ function ImageField({
   altError,
   disabled,
   allowVideo = false,
+  altFallbackLabel,
+  altFallback,
 }: ImageFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -130,8 +137,8 @@ function ImageField({
               src={previewUrl}
               alt={
                 change.kind === "new"
-                  ? change.alt || "Vista previa de la imagen nueva"
-                  : (existing?.alt ?? "")
+                  ? change.alt || altFallback
+                  : decodeXssEntities(existing?.alt) || altFallback
               }
               className="size-full object-cover"
             />
@@ -195,7 +202,9 @@ function ImageField({
           )}
           {change.kind === "new" && (
             <TextInput
-              label={newIsVideo ? "Descripción del video (opcional)" : "Texto alternativo"}
+              label={
+                newIsVideo ? "Descripción del video (opcional)" : "Texto alternativo (opcional)"
+              }
               placeholder={
                 newIsVideo
                   ? "Recorrido por el restaurante"
@@ -204,7 +213,7 @@ function ImageField({
               helper={
                 newIsVideo
                   ? "Ayuda a quien no puede verlo."
-                  : "Describe la imagen para quien no puede verla. Es obligatorio."
+                  : `Describe la imagen para quien no puede verla. Si lo dejas vacío usaremos ${altFallbackLabel}.`
               }
               value={change.alt}
               onChange={(event) => onChange({ ...change, alt: event.target.value })}
@@ -215,8 +224,10 @@ function ImageField({
           {change.kind === "unchanged" && existing && (
             <p className="text-base text-ink-muted">
               Texto alternativo actual:{" "}
-              <span className="text-ink">{existing.alt || "sin texto"}</span>. Para cambiarlo,
-              reemplaza el archivo.
+              <span className="text-ink">
+                {decodeXssEntities(existing.alt) || `ninguno (usamos ${altFallbackLabel})`}
+              </span>
+              . Para cambiarlo, reemplaza el archivo.
             </p>
           )}
         </div>

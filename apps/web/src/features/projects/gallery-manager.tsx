@@ -1,12 +1,13 @@
 "use client";
 
 import { MEDIA_LIMITS, type AdminProject, type MediaItem } from "@chonna/shared";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { LinkIcon, TrashIcon, UploadIcon } from "@/components/ui/icons";
 import { SortableList } from "@/components/ui/sortable-list";
 import { useToast } from "@/components/ui/toast";
+import { useFocusAfterRemove } from "@/hooks/use-focus-after-remove";
 import { apiRequest } from "@/lib/client/api";
 import { toFormErrors } from "@/lib/client/form-errors";
 import { GalleryAdder } from "./gallery-adder";
@@ -62,6 +63,13 @@ function GalleryManager({
   const [removing, setRemoving] = useState(false);
   const [adding, setAdding] = useState(false);
   const [removeError, setRemoveError] = useState<string>();
+  const sectionRef = useRef<HTMLElement>(null);
+  const markRemoved = useFocusAfterRemove(
+    sectionRef,
+    "[data-remove-gallery]",
+    "[data-add-gallery]",
+    items.length,
+  );
 
   // The server list is the truth: whenever it changes (add, remove, reload) the local order follows it.
   const serverIds = items.map((item) => item.id).join("|");
@@ -134,6 +142,7 @@ function GalleryManager({
       }
       return;
     }
+    markRemoved(toRemove.index);
     setToRemove(undefined);
     onProject(result.data);
     toast({ title: "Quitado de la galería" });
@@ -141,6 +150,7 @@ function GalleryManager({
 
   return (
     <section
+      ref={sectionRef}
       id="galeria"
       aria-labelledby="galeria-titulo"
       className="mt-6 scroll-mt-24 rounded-2xl border border-line bg-surface p-5 sm:p-6"
@@ -205,6 +215,7 @@ function GalleryManager({
                   type="button"
                   aria-label={`Quitar ${describeGalleryItem(item, index)}`}
                   title="Quitar"
+                  data-remove-gallery=""
                   disabled={locked}
                   onClick={() => {
                     setRemoveError(undefined);

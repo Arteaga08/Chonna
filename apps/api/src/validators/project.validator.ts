@@ -10,7 +10,7 @@ import { imageRefSchema } from "./service.validator.js";
 
 const TEXT_MAX = 4000;
 
-/** Registered media (image or video) plus alt text; images must carry alt (checked server-side). */
+/** Registered media (image or video) plus optional alt text (empty → the front derives a fallback). */
 const mediaRefSchema = Joi.object({
   mediaId: objectId.required().label("El archivo"),
   alt: Joi.string().trim().max(200).allow("").default("").label("El texto alternativo"),

@@ -114,5 +114,20 @@ function remapMetricErrors(
   return remapped;
 }
 
-export { buildProjectPayload, sentMetricIndexes, remapMetricErrors, parseYear, mapFieldToSection };
+/**
+ * Errors keyed by metric row (`metrics.2.label`) point at positions that stop meaning anything once a
+ * row is added or removed, so they are dropped until the next save brings fresh ones.
+ */
+function dropMetricRowErrors(errors: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(Object.entries(errors).filter(([key]) => !/^metrics\.\d+\./.test(key)));
+}
+
+export {
+  buildProjectPayload,
+  sentMetricIndexes,
+  remapMetricErrors,
+  dropMetricRowErrors,
+  parseYear,
+  mapFieldToSection,
+};
 export type { ProjectFormValues, ProjectPayload, MetricValue, SectionId };

@@ -5,6 +5,7 @@ import { ImageFolder } from "@chonna/shared";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { serviceCoverAlt } from "@/lib/media-alt";
 import { Button } from "@/components/ui/button";
 import { TextArea, TextInput } from "@/components/ui/field";
 import { Toggle } from "@/components/ui/toggle";
@@ -102,6 +103,8 @@ function ServiceForm({ service }: { service?: AdminService }) {
         hint="Horizontal, de preferencia 1600 × 1000 px. JPG, PNG o WEBP de hasta 10 MB."
         error={fieldErrors.coverImage}
         altError={fieldErrors["coverImage.alt"]}
+        altFallbackLabel="el nombre del servicio"
+        altFallback={serviceCoverAlt(null, name)}
       />
       <div className="flex items-center justify-between gap-4 rounded-xl bg-surface-raised p-4">
         <div>

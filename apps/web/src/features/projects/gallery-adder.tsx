@@ -1,7 +1,7 @@
 "use client";
 
 import { ImageFolder } from "@chonna/shared";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TextInput } from "@/components/ui/field";
 import { ImageIcon, LinkIcon, UploadIcon } from "@/components/ui/icons";
@@ -31,6 +31,23 @@ function GalleryAdder({ disabled, onAdd }: GalleryAdderProps) {
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string>();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  // Leaving the screen with an uploaded draft that was never added would leave it orphaned in the registry.
+  const draftRef = useRef<GalleryDraft | undefined>(undefined);
+  const addingRef = useRef(false);
+  useEffect(() => {
+    draftRef.current = draft;
+  }, [draft]);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true; // StrictMode runs the cleanup once on purpose in development
+    return () => {
+      mountedRef.current = false;
+      const pending = draftRef.current;
+      if (pending && pending.kind !== "link" && !addingRef.current)
+        void deleteMediaQuietly(pending.mediaId);
+    };
+  }, []);
 
   function reset() {
     setMode(undefined);
@@ -62,6 +79,11 @@ function GalleryAdder({ disabled, onAdd }: GalleryAdderProps) {
     setError(undefined);
     setUploading(true);
     const result = await uploadImage(file, ImageFolder.PROJECTS);
+    if (!mountedRef.current) {
+      // The screen went away mid-upload: nobody will add this file, so do not leave it in the registry.
+      if (result.ok) void deleteMediaQuietly(result.data.id);
+      return;
+    }
     setUploading(false);
     if (!result.ok) return setError(toFormErrors(result).formError);
     setDraft({ kind: "image", mediaId: result.data.id, previewUrl: result.data.url, alt: "" });
@@ -73,7 +95,9 @@ function GalleryAdder({ disabled, onAdd }: GalleryAdderProps) {
     setFieldErrors(problems);
     if (Object.keys(problems).length > 0) return;
     setAdding(true);
+    addingRef.current = true;
     const failure = await onAdd(draft);
+    addingRef.current = false;
     setAdding(false);
     if (failure) return setError(failure);
     reset();
@@ -95,6 +119,7 @@ function GalleryAdder({ disabled, onAdd }: GalleryAdderProps) {
           variant="secondary"
           size="sm"
           disabled={disabled || uploading || adding}
+          data-add-gallery=""
           onClick={() => choose("image")}
         >
           <ImageIcon width={16} height={16} />
@@ -159,7 +184,9 @@ function GalleryAdder({ disabled, onAdd }: GalleryAdderProps) {
           <TextInput
             fieldClassName="flex-1"
             label={
-              draft.kind === "video" ? "Descripción del video (opcional)" : "Texto alternativo"
+              draft.kind === "video"
+                ? "Descripción del video (opcional)"
+                : "Texto alternativo (opcional)"
             }
             placeholder={
               draft.kind === "video"
@@ -169,7 +196,7 @@ function GalleryAdder({ disabled, onAdd }: GalleryAdderProps) {
             helper={
               draft.kind === "video"
                 ? "Ayuda a quien no puede verlo."
-                : "Describe la imagen para quien no puede verla. Es obligatorio."
+                : "Describe la imagen para quien no puede verla. Si lo dejas vacío usaremos el título del proyecto."
             }
             value={draft.alt}
             onChange={(event) => setDraft({ ...draft, alt: event.target.value })}

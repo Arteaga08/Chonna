@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
@@ -14,6 +13,7 @@ import {
   SettingsIcon,
 } from "@/components/ui/icons";
 import { Logo } from "./logo";
+import { GuardedLink } from "./navigation-guard";
 import { useMobileNav } from "./mobile-nav";
 import { NAV_GROUPS, type NavItem } from "./nav-items";
 
@@ -42,7 +42,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
               const active = isActive(item);
               return (
                 <li key={item.href}>
-                  <Link
+                  <GuardedLink
                     href={item.href}
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
@@ -55,7 +55,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
                   >
                     <Icon width={20} height={20} />
                     {item.label}
-                  </Link>
+                  </GuardedLink>
                 </li>
               );
             })}

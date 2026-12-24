@@ -1,6 +1,6 @@
 # M4 — Panel admin: traspaso a M5 (Sitio público)
 
-Rama: `feat/m4-admin-panel`. Plan: `docs/superpowers/plans/2026-12-23-m4-admin-panel.md`.
+Ramas: `feat/m4-admin-panel` (mergeada) y `feat/m4-closure` (cierre: alt opcional y hallazgos de la revisión). Plan: `docs/superpowers/plans/2026-12-23-m4-admin-panel.md`.
 
 ## Qué quedó hecho
 - **Integración web ↔ API**: proxy catch-all `app/api/v1/[...path]` (token interno + IP real por `x-client-ip`), clientes de servidor (`lib/server/api.ts`) y de navegador (`lib/client/api.ts`, refresh single-flight), `form-errors` con mensajes humanos, `src/proxy.ts` (guard de `/admin`), noindex y `X-Frame-Options: DENY` en `/admin`. `INTERNAL_API_TOKEN` es requerida en producción (API). Variables nuevas del web en la tabla del README: `API_INTERNAL_URL`, `INTERNAL_API_TOKEN`, `TRUST_PROXY_HOPS`.
@@ -16,10 +16,19 @@ Rama: `feat/m4-admin-panel`. Plan: `docs/superpowers/plans/2026-12-23-m4-admin-p
 - **Revalidación**: el panel no la llama; la dispara la API en cada escritura de servicios, proyectos, galería y ajustes.
 
 ## Pendientes y decisiones
-- **Cloudinary en vivo: NO verificado.** No había credenciales en `apps/api/.env.development.local`. Sin probar con una cuenta real: subida de imagen, firma de video, subida directa con exactamente los campos firmados, registro y que llegue `duration` (si no llega, `cloudinary-provider.ts#getVideoResource` falla cerrado). Hacerlo antes de salir a producción.
-- **Texto alternativo sin resubir**: `MediaAsset` no trae `mediaId` y la API pide `{ mediaId, alt }`, así que una imagen ya guardada (portada, logo, ítem de galería) solo se conserva, reemplaza o quita. Cambiar solo el alt exige reemplazar el archivo. Opciones (backend, no Cloudinary): que PATCH acepte `{ alt }` solo, o exponer `mediaId` en `MediaAsset`. Sin decidir.
+- **Texto alternativo OPCIONAL (decisión tomada).** La API acepta imágenes sin `alt` y lo guarda como `""` (máx. 200). Cambiar solo el alt de una imagen ya guardada exige reemplazar el archivo (PATCH `{ alt }` solo: decidido que **no**). **M5 debe derivar el respaldo cuando `alt` viene vacío** (misma lógica que `apps/web/src/lib/media-alt.ts`, que ya decodifica `&lt;`/`&gt;`):
+  - portada de proyecto → «Portada de {título}»
+  - logo del cliente → «Logo de {cliente}»
+  - imagen de galería → «{título}, imagen N» (N = posición en la galería, desde 1)
+  - portada de servicio → «{nombre}»
+- **Cloudinary en vivo: NO verificado (2.º intento).** Sigue sin haber credenciales `CLOUDINARY_*`.
 - **Huérfanos**: un video subido que se abandona a media pestaña queda en Cloudinary sin job de limpieza. Las imágenes descartadas antes de guardar se borran best-effort.
 - **Fuera de alcance (no pedido)**: paleta de comandos, campana/polling de la TopBar, filtro de Actividad por usuario, home con estadísticas (`/admin` redirige a `/admin/leads`). El logo SVG de marca aún no está en `apps/web/public/brand/`; `<Logo>` usa un wordmark textual si falta.
+- **Limitaciones conocidas**:
+  - **Doble escape no idempotente**: si alguien escribe literalmente `&lt;` en un texto, el panel lo mostrará como `<`. No se arregla.
+  - **Guard de navegación** («¿Salir sin guardar?») cubre sidebar, breadcrumbs y «Cancelar» del editor de proyectos. No cubre el menú de usuario, el botón «atrás» del navegador ni `service-form` (que no lleva control de cambios).
+  - Un archivo subido en la galería cuyo registro falla justo cuando la pantalla se desmonta puede quedar huérfano (caso raro).
+  - `next dev` no arranca en el sandbox de Claude (FSEvents/EMFILE): las capturas de revisión se hicieron con `next build` + `next start --port 3100` (con `NODE_ENV` sin definir al compilar).
 - **`apps/web/AGENTS.md`** lo autogenera `next dev`: no se sigue ni se commitea (se puede desactivar con `agentRules: false` en `next.config.ts`).
 - TDD: los tests del proxy/env/client-ip y de los módulos de proyectos/galería se escribieron junto con la implementación en el mismo paso, no rojo-primero estricto.
 

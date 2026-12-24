@@ -74,16 +74,20 @@ describe("admin services", () => {
     await vi.waitFor(() => expect(revalidatedTags()).toEqual(expect.arrayContaining(["services"])));
   });
 
-  it("refuses a cover without alt text, an unknown media id and a video", async () => {
+  it("accepts a cover without alt text (stored empty; the front derives a fallback)", async () => {
     const { agent } = await loginAdmin(url);
     const image = await createMedia();
-    const video = await createMedia("video");
 
     const noAlt = await agent
       .post(ADMIN)
-      .send({ name: "Branding", coverImage: { mediaId: image.id } })
-      .expect(400);
-    expect(noAlt.body.errors).toHaveProperty("coverImage.alt");
+      .send({ name: "Branding sin alt", coverImage: { mediaId: image.id } })
+      .expect(201);
+    expect(noAlt.body.data.coverImage.alt).toBe("");
+  });
+
+  it("refuses an unknown media id and a video as cover", async () => {
+    const { agent } = await loginAdmin(url);
+    const video = await createMedia("video");
 
     const unknown = await agent
       .post(ADMIN)
