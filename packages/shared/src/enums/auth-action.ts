@@ -1,0 +1,18 @@
+/** Audit-trail actions emitted by the auth module and its admin scripts. */
+const AuthAction = {
+  LOGIN_SUCCEEDED: "LOGIN_SUCCEEDED",
+  LOGIN_FAILED: "LOGIN_FAILED",
+  TWO_FACTOR_FAILED: "TWO_FACTOR_FAILED",
+  TWO_FACTOR_LOCKED: "TWO_FACTOR_LOCKED",
+  TWO_FACTOR_ENABLED: "TWO_FACTOR_ENABLED",
+  TWO_FACTOR_RESET: "TWO_FACTOR_RESET",
+  SESSION_REUSE_DETECTED: "SESSION_REUSE_DETECTED",
+  LOGOUT: "LOGOUT",
+  LOGOUT_ALL: "LOGOUT_ALL",
+  ADMIN_SEEDED: "ADMIN_SEEDED",
+  ADMIN_SESSIONS_REVOKED: "ADMIN_SESSIONS_REVOKED",
+} as const;
+
+type AuthAction = (typeof AuthAction)[keyof typeof AuthAction];
+
+export { AuthAction };

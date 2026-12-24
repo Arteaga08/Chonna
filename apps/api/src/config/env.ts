@@ -85,6 +85,32 @@ function readRateLimitEnabled(source: EnvSource, nodeEnv: NodeEnv): boolean {
   throw new Error(`RATE_LIMIT_ENABLED inválido: "${raw}". Debe ser true o false.`);
 }
 
+/** Same explicit-switch pattern as the rate limiter; `false` is never allowed in production. */
+function readCookieSecure(source: EnvSource, nodeEnv: NodeEnv): boolean {
+  const raw = source.COOKIE_SECURE;
+  if (raw === undefined || raw.trim().length === 0) {
+    return nodeEnv !== "development" && nodeEnv !== "test";
+  }
+  if (raw !== "true" && raw !== "false") {
+    throw new Error(`COOKIE_SECURE inválido: "${raw}". Debe ser true o false.`);
+  }
+  if (raw === "false" && nodeEnv === "production") {
+    throw new Error("COOKIE_SECURE no puede ser false en producción.");
+  }
+  return raw === "true";
+}
+
+/** Optional string: empty/whitespace counts as absent. */
+function readOptional(source: EnvSource, key: string): string | undefined {
+  const value = source[key];
+  return value && value.trim().length > 0 ? value : undefined;
+}
+
+/** Optional secret: absent is fine, but if present it must be long enough. */
+function readOptionalSecret(source: EnvSource, key: string, minLength: number): string | undefined {
+  return readOptional(source, key) ? requireSecret(source, key, minLength) : undefined;
+}
+
 function buildEnv(source: EnvSource) {
   const nodeEnv = readNodeEnv(source);
 
@@ -106,6 +132,24 @@ function buildEnv(source: EnvSource) {
     trustProxyHops: readNonNegativeInt(source, "TRUST_PROXY_HOPS", 0, nodeEnv),
 
     rateLimitEnabled: readRateLimitEnabled(source, nodeEnv),
+
+    // Auth. Token lifetimes are fixed policy (not configurable): 15 min access, 30 days sliding refresh.
+    accessTokenTtl: "15m",
+    refreshTokenTtlDays: 30,
+    auditIpHmacKey: requireSecret(source, "AUDIT_IP_HMAC_KEY", 32),
+    cookieSecure: readCookieSecure(source, nodeEnv),
+    cookieDomain: readOptional(source, "COOKIE_DOMAIN"),
+    // Without it no client-IP header is trusted (req.ip is used). Becomes required with the web proxy (M4).
+    internalApiToken: readOptionalSecret(source, "INTERNAL_API_TOKEN", 48),
+
+    // Only the seed script reads these; it fails on its own when they are missing.
+    seedAdmin: {
+      email: readOptional(source, "SEED_ADMIN_EMAIL"),
+      password: readOptional(source, "SEED_ADMIN_PASSWORD"),
+      firstName: readOptional(source, "SEED_ADMIN_FIRST_NAME"),
+      paternalLastName: readOptional(source, "SEED_ADMIN_PATERNAL_LAST_NAME"),
+      maternalLastName: readOptional(source, "SEED_ADMIN_MATERNAL_LAST_NAME"),
+    },
   });
 }
 

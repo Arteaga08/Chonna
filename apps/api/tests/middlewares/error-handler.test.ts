@@ -1,4 +1,5 @@
 import express from "express";
+import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import { afterEach, describe, expect, it } from "vitest";
 import { errorHandler } from "../../src/middlewares/error-handler.js";
@@ -57,5 +58,20 @@ describe("errorHandler", () => {
 
     expect(response.status).toBe(500);
     expect(response.body.status).toBe("error");
+  });
+
+  it("maps an expired JWT to 401 SESSION_EXPIRED", async () => {
+    const expired = new jwt.TokenExpiredError("jwt expired", new Date());
+    const response = await (await apiThrowing(expired)).get("/boom");
+    expect(response.status).toBe(401);
+    expect(response.body.code).toBe("SESSION_EXPIRED");
+  });
+
+  it("maps an invalid JWT to 401 UNAUTHENTICATED without leaking details", async () => {
+    const invalid = new jwt.JsonWebTokenError("invalid signature");
+    const response = await (await apiThrowing(invalid)).get("/boom");
+    expect(response.status).toBe(401);
+    expect(response.body.code).toBe("UNAUTHENTICATED");
+    expect(response.body.message).toBe("No autenticado");
   });
 });

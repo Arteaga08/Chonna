@@ -36,11 +36,16 @@ No se versiona ningún `.env*` ni `.example`: cada quien crea sus `.env.*.local`
 | `PORT` | opcional (4000) | la inyecta Railway | |
 | `JWT_SECRET` | requerida | requerida | ≥ 48 caracteres |
 | `JWT_REFRESH_SECRET` | requerida | requerida | ≥ 48 caracteres, distinta de la anterior |
-| `ENCRYPTION_KEY` | requerida | requerida | ≥ 32 caracteres (cifra el secreto 2FA en M2) |
+| `ENCRYPTION_KEY` | requerida | requerida | ≥ 32 caracteres (cifra el secreto 2FA con AES-256-GCM) |
+| `AUDIT_IP_HMAC_KEY` | requerida | requerida | ≥ 32 caracteres, distinta de las demás (la IP del audit se guarda como HMAC) |
 | `MONGODB_URI` | requerida | requerida | Con nombre de base antes del `?`; contraseña URL-encoded |
 | `CLIENT_URL` | opcional (`http://localhost:3000`) | requerida | Origen del web (CORS + `verifyOrigin`) |
 | `TRUST_PROXY_HOPS` | opcional (0) | requerida | Saltos de proxy de confianza; confirmar con `x-forwarded-for` en el primer deploy |
 | `RATE_LIMIT_ENABLED` | opcional (`false`) | opcional (`true`) | Interruptor explícito del rate limit |
+| `COOKIE_SECURE` | opcional (`false`) | opcional (`true`) | Flag `Secure` de las cookies de sesión; en producción `false` aborta el arranque |
+| `COOKIE_DOMAIN` | opcional | opcional | Sin valor la cookie es host-only; con web en `www.` y API en `api.` se necesita (`.dominio.mx`) |
+| `INTERNAL_API_TOKEN` | opcional | opcional | ≥ 48 caracteres. Solo con él se confía en `x-client-ip` del servidor web; se vuelve requerida con el proxy de M4 |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_FIRST_NAME`, `SEED_ADMIN_PATERNAL_LAST_NAME`, `SEED_ADMIN_MATERNAL_LAST_NAME` | solo para el seed | solo para el seed | La contraseña: ≥ 12 caracteres, ≤ 72 bytes, sin tu correo. Quítalas del entorno después del seed |
 
 **`apps/web`**: `NEXT_PUBLIC_API_URL` (pública por diseño; se fija en build, exige `ARG` y redeploy para cambiarla). Nunca secretos en `NEXT_PUBLIC_*`.
 
@@ -55,11 +60,21 @@ Un proyecto, dos servicios (`api`, `web`) desde el mismo repo, raíz del repo co
 | Healthcheck | `/api/v1/health/ready` | `/api/health` |
 | Restart policy | On failure | On failure |
 
-Orden: (1) Atlas: usuario dedicado `readWrite`, URI con nombre de base. (2) Generar secretos tú mismo y pegarlos en el dashboard, nunca por chat. (3) **Hacer push** antes de desplegar (Railway construye lo que hay en GitHub). (4) Desplegar la API y esperar el healthcheck. (5) DNS: `api.` DNS-only (sin proxy) y `www.` al web, mismo dominio registrable por la cookie `SameSite=strict`. (6) Confirmar `TRUST_PROXY_HOPS`. Notas de campo completas: `~/.claude/standards/RAILWAY_DEPLOYMENT_NOTES.md`.
+Orden: (1) Atlas: usuario dedicado `readWrite`, URI con nombre de base. (2) Generar secretos tú mismo y pegarlos en el dashboard, nunca por chat. (3) **Hacer push** antes de desplegar (Railway construye lo que hay en GitHub). (4) Desplegar la API y esperar el healthcheck. (5) DNS: `api.` DNS-only (sin proxy) y `www.` al web, mismo dominio registrable por la cookie `SameSite=strict`. (6) Confirmar `TRUST_PROXY_HOPS`. (7) **Pre-deploy Command de la API: `node dist/scripts/sync-indexes.js`** (crea los índices únicos y TTL antes de cortar tráfico; si falla, el deploy se aborta). (8) Primer admin: con las variables `SEED_ADMIN_*` puestas, `railway run node dist/scripts/seed-admin.js --force`; el admin enrola su 2FA en el primer login. **Entrega las credenciales y enrola de inmediato** (tras un seed o un `2fa:reset-admin`, quien conozca la contraseña primero puede registrar su propio 2FA). Notas de campo completas: `~/.claude/standards/RAILWAY_DEPLOYMENT_NOTES.md`.
+
+## Scripts de admin (API)
+Todos corren sobre `dist/` en producción (`railway run …`) y con `tsx` en local (`pnpm --filter @chonna/api <script>:dev`).
+
+| Script | Qué hace |
+|---|---|
+| `seed:admin` / `seed:admin:prod` | Crea el admin desde `SEED_ADMIN_*`. Idempotente: en producción exige `--force` y, si el admin ya existe, `--overwrite-existing` (que además revoca sus sesiones) |
+| `2fa:reset-admin` | `--email=…` borra el 2FA de un admin y revoca sus sesiones (dispositivo perdido o cuenta bloqueada); enrola de nuevo en su siguiente login |
+| `2fa:revoke-admins-without` | Cierra de inmediato las sesiones de admins sin 2FA (correr después de desplegar, nunca antes) |
+| `sync-indexes` | `createIndexes()` + reporte de índices sobrantes; solo con `--prune` los borra |
 
 ## Pendientes de despliegue
 - Cuentas y dominio: Atlas, Railway, DNS, y después Cloudinary, Resend, Telegram y Sentry (según milestone).
-- Pre-deploy `sync-indexes` de la API (se agrega con el primer modelo, M2).
+- Configurar el Pre-deploy Command `node dist/scripts/sync-indexes.js` en el servicio de la API (ya existe el script).
 - Confirmar `TRUST_PROXY_HOPS` con logs reales.
 - Backups de Atlas (el plan gratuito no los trae).
 - Plan de Railway elegido antes de lanzar (el trial se apaga).
