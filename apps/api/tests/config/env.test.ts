@@ -47,7 +47,7 @@ describe("buildEnv", () => {
   });
 
   describe("production", () => {
-    const prod = { ...base, NODE_ENV: "production" };
+    const prod = { ...base, NODE_ENV: "production", INTERNAL_API_TOKEN: "t".repeat(48) };
     const cloudinaryVars = {
       CLOUDINARY_CLOUD_NAME: "chonna",
       CLOUDINARY_API_KEY: "123",
@@ -73,6 +73,20 @@ describe("buildEnv", () => {
       expect(env.telegramBotToken).toBeUndefined();
       expect(env.webRevalidateUrl).toBeUndefined();
       expect(env.cloudinaryFolder).toBe("chonna/production");
+    });
+
+    it("requires INTERNAL_API_TOKEN (the web proxy must prove itself to lend the visitor IP)", () => {
+      const { INTERNAL_API_TOKEN: _omitted, ...withoutToken } = prod;
+      const ready = {
+        ...withoutToken,
+        CLIENT_URL: "https://chonna.mx",
+        TRUST_PROXY_HOPS: "1",
+        ...cloudinaryVars,
+      };
+      expect(() => buildEnv(ready)).toThrow(/INTERNAL_API_TOKEN/);
+      expect(() => buildEnv({ ...ready, INTERNAL_API_TOKEN: "short" })).toThrow(
+        /INTERNAL_API_TOKEN/,
+      );
     });
 
     it("requires CLIENT_URL and TRUST_PROXY_HOPS", () => {
@@ -119,6 +133,7 @@ describe("buildEnv", () => {
       const prod = {
         ...base,
         NODE_ENV: "production",
+        INTERNAL_API_TOKEN: "t".repeat(48),
         CLIENT_URL: "https://chonna.mx",
         TRUST_PROXY_HOPS: "1",
         CLOUDINARY_CLOUD_NAME: "chonna",
@@ -134,6 +149,7 @@ describe("buildEnv", () => {
       const prod = {
         ...base,
         NODE_ENV: "production",
+        INTERNAL_API_TOKEN: "t".repeat(48),
         CLIENT_URL: "https://chonna.mx",
         TRUST_PROXY_HOPS: "1",
         CLOUDINARY_CLOUD_NAME: "chonna",

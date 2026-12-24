@@ -43,8 +43,8 @@ No se versiona ningún `.env*` ni `.example`: cada quien crea sus `.env.*.local`
 | `TRUST_PROXY_HOPS` | opcional (0) | requerida | Saltos de proxy de confianza; confirmar con `x-forwarded-for` en el primer deploy |
 | `RATE_LIMIT_ENABLED` | opcional (`false`) | opcional (`true`) | Interruptor explícito del rate limit |
 | `COOKIE_SECURE` | opcional (`false`) | opcional (`true`) | Flag `Secure` de las cookies de sesión; en producción `false` aborta el arranque |
-| `COOKIE_DOMAIN` | opcional | opcional | Sin valor la cookie es host-only; con web en `www.` y API en `api.` se necesita (`.dominio.mx`) |
-| `INTERNAL_API_TOKEN` | opcional | opcional | ≥ 48 caracteres. Solo con él se confía en `x-client-ip` del servidor web; se vuelve requerida con el proxy de M4 |
+| `COOKIE_DOMAIN` | no fijar | no fijar | Con el proxy del panel (M4) las cookies son de primera parte del web: se dejan host-only. Solo haría falta si el navegador llamara a `api.` directo |
+| `INTERNAL_API_TOKEN` | opcional | **requerida** | ≥ 48 caracteres, el mismo valor que en `apps/web`. Solo con él se confía en `x-client-ip` del servidor web (el proxy del panel lo manda siempre) |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | opcionales (sin ellas, subir medios responde 503) | requeridas | La subida de imágenes es un flujo central: sin ellas la API no arranca en producción |
 | `CLOUDINARY_FOLDER` | opcional (`chonna/development`) | opcional (`chonna/production`) | Carpeta raíz de los medios en Cloudinary |
 | `RESEND_API_KEY` | opcional | opcional | Correo de avisos de leads. Sin ella el aviso solo queda en el log (fail-soft) |
@@ -55,7 +55,17 @@ No se versiona ningún `.env*` ni `.example`: cada quien crea sus `.env.*.local`
 | `REVALIDATE_SECRET` | opcional | opcional | ≥ 48 caracteres, **idéntica** en api y web. Sin ella (o sin la URL) el sitio no se revalida al editar |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_FIRST_NAME`, `SEED_ADMIN_PATERNAL_LAST_NAME`, `SEED_ADMIN_MATERNAL_LAST_NAME` | solo para el seed | solo para el seed | La contraseña: ≥ 12 caracteres, ≤ 72 bytes, sin tu correo. Quítalas del entorno después del seed |
 
-**`apps/web`**: `NEXT_PUBLIC_API_URL` (pública por diseño; se fija en build, exige `ARG` y redeploy para cambiarla) y `REVALIDATE_SECRET` (solo del servidor, la misma que en la API). Nunca secretos en `NEXT_PUBLIC_*`.
+**`apps/web`** (todas solo del servidor, nunca `NEXT_PUBLIC_*`; se leen al primer request, no en el build)
+
+| Variable | Dev | Prod | Notas |
+|---|---|---|---|
+| `API_INTERNAL_URL` | requerida (`http://localhost:4000`) | requerida | Base de la API para el proxy `/api/v1/*` y las lecturas de los Server Components. En Railway, la URL privada del servicio `api` |
+| `INTERNAL_API_TOKEN` | opcional | **requerida** | ≥ 48 caracteres, igual que en la API. Sin ella la API ve la IP del servidor web, no la del visitante |
+| `TRUST_PROXY_HOPS` | opcional (0) | **requerida** | Proxies de confianza delante del web (Railway = 1). Define qué entrada de `x-forwarded-for` es la IP del visitante |
+| `REVALIDATE_SECRET` | opcional | opcional | La misma que en la API (≥ 48); habilita `POST /api/revalidate` |
+| `NEXT_PUBLIC_API_URL` | opcional | opcional | Pública por diseño; se fija en build (`ARG` + redeploy). El panel no la usa: habla con la API por el proxy del mismo origen |
+
+Con el proxy, las cookies de sesión son de primera parte del dominio del web: **`COOKIE_DOMAIN` no se fija** ni en dev ni en prod. Nunca secretos en `NEXT_PUBLIC_*`.
 
 ## Despliegue en Railway (runbook)
 Un proyecto, dos servicios (`api`, `web`) desde el mismo repo, raíz del repo como contexto de build.
